@@ -1,0 +1,74 @@
+menu "Fall Detection System Configuration"
+
+    # ──────────────────────────────────────────────────────────
+    # Cấu hình Logic Phát hiện Ngã
+    # ──────────────────────────────────────────────────────────
+    menu "Fall Detection (MPU/Logic)"
+
+        config FALL_LOGIC_CHECK_INTERVAL_MS
+            int "Fall Logic Check Interval (ms)"
+            default 50
+
+        config FALL_LOGIC_TASK_STACK_SIZE
+            int "Fall Logic Task Stack Size (bytes)"
+            default 3072
+
+        config FALL_LOGIC_TASK_PRIORITY
+            int "Fall Logic Task Priority"
+            range 0 24
+            default 5
+
+    endmenu
+
+    # ──────────────────────────────────────────────────────────
+    # Cấu hình Quản lý Cảnh báo & Trạng thái MQTT
+    # ──────────────────────────────────────────────────────────
+    menu "Alert Manager Configuration"
+
+        config ALERT_MANAGER_ENABLE
+            bool "Enable Alert Manager Task"
+            default y
+
+        if ALERT_MANAGER_ENABLE
+            config ALERT_MANAGER_TASK_STACK_SIZE
+                int "Alert Manager Task Stack Size (bytes)"
+                default 4096
+
+            config ALERT_MANAGER_TASK_PRIORITY
+                int "Alert Manager Task Priority"
+                default 5
+        endif
+        
+        # SỬA LỖI: Đã xóa prefix 'CONFIG_' khỏi tên Kconfig để tránh lỗi CONFIG_CONFIG_...
+        
+        config MQTT_STATUS_PUBLISH_MS
+            int "MQTT Status Publish Interval (ms)"
+            default 300000
+            help
+                Interval in milliseconds for the periodic status report task (e.g., 300000ms = 5 minutes).
+
+        config MQTT_STATUS_TASK_STACK_SIZE
+            int "MQTT Status Task Stack Size"
+            default 3072
+
+        config MQTT_STATUS_TASK_PRIORITY
+            int "MQTT Status Task Priority"
+            range 0 24
+            default 5
+            
+    endmenu
+    
+    # ──────────────────────────────────────────────────────────
+    # Cấu hình 4G/GPS (SĐT Mặc định)
+    # ──────────────────────────────────────────────────────────
+    menu "SIM/GPS Configuration"
+
+        config SIM4G_DEFAULT_PHONE
+            string "Default Alert Phone Number"
+            default "84123456789"
+            help
+                The default phone number (including country code, e.g., 84...) to send SMS alerts to.
+
+    endmenu
+
+endmenu

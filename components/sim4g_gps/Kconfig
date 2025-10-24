@@ -1,0 +1,29 @@
+menu "SIM4G GPS Component"
+    depends on IDF_TARGET_ESP32
+
+    config SIM4G_GPS_BAUD_RATE
+        int "UART baud rate"
+        default 115200
+        range 9600 230400
+        help
+            UART baud rate for communication with the SIM4G module.
+
+    config SIM4G_GPS_UART_PORT
+        int "UART port number"
+        default 2
+        help
+            UART port used to communicate with the SIM4G module.
+
+    config SIM4G_GPS_UART_TX_PIN
+        int "UART TX GPIO pin"
+        default 17
+        help
+            GPIO pin for the UART TX line.
+
+    config SIM4G_GPS_UART_RX_PIN
+        int "UART RX GPIO pin"
+        default 16
+        help
+            GPIO pin for the UART RX line.
+
+endmenu

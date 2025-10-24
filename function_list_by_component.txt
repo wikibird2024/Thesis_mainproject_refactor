@@ -1,0 +1,145 @@
+🔍 Extracting function declarations from headers...
+=====================================================
+
+📁 File: main/app_main.h
+--------------------------------------------
+esp_err_t app_system_init(void);
+void app_start_application(void);
+
+📁 File: components/buzzer/include/buzzer.h
+--------------------------------------------
+esp_err_t buzzer_init(void);
+esp_err_t buzzer_beep(uint32_t duration_ms);
+esp_err_t buzzer_activate(void);
+esp_err_t buzzer_stop(void);
+esp_err_t buzzer_deinit(void);
+
+📁 File: components/data_manager/include/data_manager_types.h
+--------------------------------------------
+
+📁 File: components/data_manager/include/data_manager.h
+--------------------------------------------
+esp_err_t data_manager_init(void);
+void data_manager_deinit(void);
+esp_err_t data_manager_get_device_state(device_state_t *state);
+esp_err_t data_manager_set_device_state(const device_state_t *state);
+bool data_manager_get_fall_status(void);
+esp_err_t data_manager_get_gps_data(gps_data_t *data);
+bool data_manager_get_wifi_status(void);
+bool data_manager_get_mqtt_status(void);
+esp_err_t data_manager_get_device_id(char *id_buffer, size_t buffer_size);
+esp_err_t data_manager_set_fall_status(bool status);
+esp_err_t data_manager_set_gps_data(const gps_data_t *data);
+esp_err_t data_manager_set_wifi_status(bool connected);
+esp_err_t data_manager_set_mqtt_status(bool connected);
+esp_err_t data_manager_set_sim_status(bool registered);
+esp_err_t data_manager_set_device_id(const char *id);
+esp_err_t data_manager_set_phone_number(const char *number);
+esp_err_t data_manager_get_phone_number(char *buffer, size_t buffer_size);
+
+📁 File: components/user_mqtt/include/user_mqtt.h
+--------------------------------------------
+esp_err_t user_mqtt_init(void);
+esp_err_t user_mqtt_deinit(void);
+esp_mqtt_client_handle_t user_mqtt_get_client(void);
+esp_err_t user_mqtt_publish_status(const char *payload);
+esp_err_t user_mqtt_publish_alert(const char *payload);
+
+📁 File: components/wifi_connect/include/wifi_connect.h
+--------------------------------------------
+esp_err_t wifi_connect_sta(TickType_t timeout_ticks);
+esp_err_t wifi_disconnect(void);
+esp_err_t wifi_reconnect(TickType_t timeout_ticks);
+bool wifi_is_connected(void);
+esp_err_t wifi_get_ip_info(char *ip_str, size_t ip_str_len);
+int wifi_get_rssi(void);
+esp_err_t wifi_set_credentials(const char *ssid, const char *password);
+esp_err_t wifi_start_ap_mode(const char *ssid, const char *password);
+esp_err_t wifi_connect_deinit(void);
+
+📁 File: components/sim4g_gps/include/sim4g_gps.h
+--------------------------------------------
+esp_err_t sim4g_gps_init(void);
+esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
+
+📁 File: components/sim4g_gps/src/logic/sim4g_gps_logic.h
+--------------------------------------------
+esp_err_t sim4g_gps_logic_init(void);
+esp_err_t sim4g_gps_logic_request_location(sim4g_gps_data_callback_t callback);
+
+📁 File: components/sim4g_gps/src/logic/sim4g_network_logic.h
+--------------------------------------------
+esp_err_t sim4g_network_logic_init(void);
+esp_err_t sim4g_network_logic_configure_apn(const char *apn);
+
+📁 File: components/sim4g_gps/src/driver/sim4g_at_table.h
+--------------------------------------------
+
+📁 File: components/sim4g_gps/src/driver/sim4g_at.h
+--------------------------------------------
+esp_err_t sim4g_at_init(void);
+esp_err_t sim4g_at_deinit(void); // ⚠️ FIX 1: Thêm hàm deinit
+
+📁 File: components/mpu6050/include/mpu6050.h
+--------------------------------------------
+esp_err_t mpu6050_init(void);
+esp_err_t mpu6050_deinit(void);
+esp_err_t mpu6050_read_data(sensor_data_t *data);
+
+📁 File: components/comm/include/comm_gpio.h
+--------------------------------------------
+esp_err_t comm_gpio_set_output(int gpio_pin);
+esp_err_t comm_gpio_set_input(int gpio_pin);
+void comm_gpio_set_level(int gpio_pin, uint32_t level);
+void comm_gpio_deinit(int gpio_pin);
+
+📁 File: components/comm/include/comm_pwm.h
+--------------------------------------------
+esp_err_t comm_pwm_init(int pin, int freq, ledc_channel_t *channel_out);
+esp_err_t comm_pwm_deinit(ledc_channel_t channel);
+esp_err_t comm_pwm_set_duty_cycle(ledc_channel_t channel, int duty_percent);
+esp_err_t comm_pwm_stop(ledc_channel_t channel);
+
+📁 File: components/comm/include/comm_uart.h
+--------------------------------------------
+esp_err_t comm_uart_init(int uart_num, int tx_pin, int rx_pin, int baud_rate);
+esp_err_t comm_uart_deinit(int uart_num);
+
+📁 File: components/comm/include/comm_i2c.h
+--------------------------------------------
+void comm_i2c_deinit(i2c_port_t i2c_port_num);
+
+📁 File: components/comm/src/comm_log.h
+--------------------------------------------
+
+📁 File: components/fall_logic/include/fall_logic.h
+--------------------------------------------
+esp_err_t fall_logic_init(void);
+esp_err_t fall_logic_init(void);
+
+📁 File: components/json_wrapper/include/json_wrapper.h
+--------------------------------------------
+char *json_wrapper_create_status_payload(void);
+char *json_wrapper_create_alert_payload(void);
+
+📁 File: components/debugs/include/debugs.h
+--------------------------------------------
+void debugs_init(void);
+void debugs_set_periodic_log(bool enable);
+
+📁 File: components/led_indicator/include/led_indicator.h
+--------------------------------------------
+esp_err_t led_indicator_init(void);
+esp_err_t led_indicator_set_mode(led_mode_t mode);
+led_mode_t led_indicator_get_mode(void);
+void led_indicator_deinit(void);
+
+📁 File: components/event_handler/include/event_handler.h
+--------------------------------------------
+esp_err_t event_handler_init(void);
+esp_err_t event_handler_deinit(void);
+esp_err_t event_handler_send_event(system_event_t event);
+
+📁 File: components/alert_coordinator/include/alert_coordinator.h
+--------------------------------------------
+esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);

@@ -1,0 +1,30 @@
+# Kconfig for MPU6050 component
+
+menu "MPU6050 Settings"
+
+    config MPU6050_I2C_PORT_NUM
+        int "I2C Port Number"
+        default 0
+        range 0 1
+        help
+            I2C port number (0 or 1) to be used by the MPU6050.
+
+    config MPU6050_I2C_SDA_PIN
+        int "I2C SDA GPIO"
+        default 21
+        help
+            GPIO pin for the I2C SDA line.
+
+    config MPU6050_I2C_SCL_PIN
+        int "I2C SCL GPIO"
+        default 22
+        help
+            GPIO pin for the I2C SCL line.
+
+    config MPU6050_I2C_CLOCK_SPEED
+        int "I2C Clock Speed"
+        default 400000
+        help
+            I2C master clock speed in Hz.
+
+endmenu

@@ -1,0 +1,42 @@
+menu "Buzzer Configuration"
+
+    config BUZZER_ENABLE
+        bool "Enable Buzzer"
+        default y
+        help
+            Enable this option to include the active buzzer component in your project.
+            This allocates a GPIO pin and PWM timer. Disable to save resources.
+
+    config BUZZER_GPIO
+        int "GPIO pin for buzzer"
+        depends on BUZZER_ENABLE
+        default 13
+        help
+            Specify the GPIO pin number to be used for the active buzzer's signal.
+            This pin will be driven by the PWM output.
+
+    config BUZZER_FREQ
+        int "Buzzer frequency (Hz)"
+        depends on BUZZER_ENABLE
+        default 2000
+        help
+            Set a constant frequency for the PWM signal. For an active buzzer, this
+            value should be high enough (e.g., > 1 kHz) to be inaudible and avoid
+            unwanted artifacts.
+
+    config BUZZER_DUTY
+        int "Buzzer duty cycle (%)"
+        depends on BUZZER_ENABLE
+        default 50
+        range 0 100
+        help
+            Set the duty cycle for the PWM signal. For an active buzzer, any non-zero
+            duty cycle will turn the buzzer ON, while a value of 0 turns it OFF.
+
+    config BUZZER_ALERT_DURATION_MS
+        int "Buzzer alert duration in ms"
+        default 8000
+        help
+            Duration in milliseconds for which the buzzer will be active during a fall alert.
+
+endmenu

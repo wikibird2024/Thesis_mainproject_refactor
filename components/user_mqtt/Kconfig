@@ -1,0 +1,44 @@
+
+menu "User MQTT Configuration"
+
+config USER_MQTT_BROKER_URI
+    string "MQTT Broker URI"
+    default "mqtts://io.adafruit.com"
+    help
+        The URI of the MQTT broker to connect to (e.g., mqtts://io.adafruit.com).
+
+config USER_MQTT_BROKER_PORT
+    int "MQTT Broker Port"
+    default 8883
+    help
+        The port number for the MQTT broker.
+
+config USER_MQTT_USERNAME
+    string "MQTT Username"
+    help
+        Username for MQTT broker authentication.
+
+config USER_MQTT_PASSWORD
+    string "MQTT Password"
+    help
+        Password or authentication key for the MQTT broker.
+
+config USER_MQTT_STATUS_TOPIC
+    string "MQTT Periodic Status Topic"
+    default ""
+    help
+        The topic used for periodic status updates (e.g., your_username/feeds/device-status).
+
+config USER_MQTT_ALERT_TOPIC
+    string "MQTT Fall Alert Topic"
+    default ""
+    help
+        The topic used for critical fall alert messages (e.g., your_username/feeds/fall-alert).
+
+config USER_MQTT_PERIODIC_PUBLISH_INTERVAL_MS
+    int "Interval for periodic MQTT publishing (ms)"
+    default 30000
+    help
+        The time in milliseconds between each periodic MQTT status update.
+
+endmenu

@@ -1,0 +1,37 @@
+menu "Event Handler Configuration"
+
+    config EVENT_HANDLER_ENABLE
+        bool "Enable Event Handler component"
+        default y
+        help
+            Enable this option to include the central event handler in your project.
+
+    if EVENT_HANDLER_ENABLE
+
+        config EVENT_HANDLER_QUEUE_LENGTH
+            int "Event handler queue length"
+            default 10
+            help
+                The maximum number of events that can be queued.
+
+        config EVENT_HANDLER_TASK_STACK_SIZE
+            int "Event handler task stack size"
+            default 4096
+            help
+                Stack size in bytes for the main event handler task.
+
+        config EVENT_HANDLER_TASK_PRIORITY
+            int "Event handler task priority"
+            default 5
+            help
+                Priority for the main event handler task.
+
+        config EVENT_HANDLER_QUEUE_TIMEOUT_MS
+            int "Event queue timeout in ms"
+            default 100
+            help
+                Timeout in milliseconds for sending an event to the queue.
+
+    endif # EVENT_HANDLER_ENABLE
+
+endmenu

@@ -1,0 +1,43 @@
+menu "LED Indicator Configuration"
+
+config LED_INDICATOR_ENABLE
+    bool "Enable LED Indicator"
+    depends on COMM_ENABLED  # <-- The change is here
+    default y
+    help
+        Enables the LED indicator component, which provides visual feedback
+        for system status and events. This component depends on the
+        main communication component.
+
+config LED_INDICATOR_GPIO
+    int "GPIO number for LED"
+    depends on LED_INDICATOR_ENABLE
+    default 2
+    help
+        The specific GPIO number where the LED is connected.
+
+config LED_INDICATOR_ACTIVE_HIGH
+    bool "LED is active high?"
+    depends on LED_INDICATOR_ENABLE
+    default y
+    help
+        If set, a logic HIGH level will turn the LED on. Otherwise,
+        a logic LOW level will turn the LED on.
+
+config LED_INDICATOR_TASK_STACK_SIZE
+    int "LED task stack size"
+    depends on LED_INDICATOR_ENABLE
+    default 2048
+    help
+        The stack size allocated for the LED control task. Adjust this
+        value if you experience stack overflow warnings.
+
+config LED_INDICATOR_TASK_PRIORITY
+    int "LED task priority"
+    depends on LED_INDICATOR_ENABLE
+    default 5
+    help
+        The FreeRTOS priority assigned to the LED control task. A higher
+        number indicates a higher priority.
+
+endmenu

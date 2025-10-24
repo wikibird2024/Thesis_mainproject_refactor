@@ -1,0 +1,19 @@
+# Kconfig.toplevel
+# Đây là file Kconfig chính của dự án.
+# Nó bao gồm các tùy chọn cấu hình từ tất cả các component.
+
+# Cấu hình cho component 'main'
+source "main/Kconfig"
+
+# Cấu hình cho các component khác nằm trong thư mục 'components/'
+source "components/buzzer/Kconfig"
+source "components/comm/Kconfig"
+source "components/data_manager/Kconfig"
+source "components/debugs/Kconfig"
+source "components/fall_logic/Kconfig"
+source "components/led_indicator/Kconfig"
+source "components/sim4g_gps/Kconfig"
+source "components/user_mqtt/Kconfig"
+source "components/wifi_connect/Kconfig"
+
+# Lưu ý: Các component 'event_handler', 'json_wrapper', 'mpu6050' không có file Kconfig trong cấu trúc thư mục của bạn, nên không cần đưa vào đây.

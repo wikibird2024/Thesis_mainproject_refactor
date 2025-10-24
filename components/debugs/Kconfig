@@ -1,0 +1,42 @@
+menu "Debug and Logging System (debugs)"
+
+config DEBUGS_ENABLE_LOG
+    bool "Enable logging macros"
+    default y
+    help
+        Enable or disable all DEBUGS_LOGx macros globally.
+        Disabling this will strip all debug logging at compile-time.
+
+config DEBUGS_ENABLE_PERIODIC_LOG
+    bool "Enable periodic logging task"
+    default y
+    depends on DEBUGS_ENABLE_LOG
+    help
+        Enables a FreeRTOS task that periodically prints debug/logging output.
+        Useful for monitoring system status at regular intervals.
+
+config DEBUGS_LOG_INTERVAL_MS
+    int "Periodic log interval (ms)"
+    default 5000
+    depends on DEBUGS_ENABLE_PERIODIC_LOG
+    range 100 60000
+    help
+        Interval in milliseconds between periodic log prints.
+
+config DEBUGS_TASK_STACK_SIZE
+    int "Debug task stack size (bytes)"
+    default 2048
+    depends on DEBUGS_ENABLE_PERIODIC_LOG
+    range 512 8192
+    help
+        Stack size allocated for the periodic debug task.
+
+config DEBUGS_TASK_PRIORITY
+    int "Debug task priority"
+    default 5
+    depends on DEBUGS_ENABLE_PERIODIC_LOG
+    range 1 20
+    help
+        Task priority of the periodic debug task.
+
+endmenu

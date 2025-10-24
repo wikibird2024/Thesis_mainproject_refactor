@@ -1,0 +1,70 @@
+menu "Fall Detection Logic Configuration"
+
+config FALL_LOGIC_ENABLE
+    bool "Enable fall detection logic"
+    default y
+    help
+        Enable or disable the fall detection functionality.
+
+config FALL_LOGIC_CHECK_INTERVAL_MS
+    int "Sensor polling interval (ms)"
+    default 100
+    range 20 200
+    depends on FALL_LOGIC_ENABLE
+    help
+        The interval in milliseconds between sensor checks.
+        Shorter intervals increase responsiveness.
+
+config LOW_G_THRESHOLD_G
+    int "Low-G acceleration threshold (mg)"
+    default 400
+    range 100 800
+    depends on FALL_LOGIC_ENABLE
+    help
+        The acceleration threshold in milli-g (mg) for the free-fall phase.
+        A value of 400mg (0.4g) is a good default.
+
+config LOW_G_DURATION_MS
+    int "Low-G persistence duration (ms)"
+    default 150
+    range 50 500
+    depends on FALL_LOGIC_ENABLE
+    help
+        The duration in milliseconds that the low-G condition must persist
+        to be considered a valid free-fall phase.
+
+config HIGH_G_THRESHOLD_G
+    int "High-G impact threshold (mg)"
+    default 2000
+    range 1200 3000
+    depends on FALL_LOGIC_ENABLE
+    help
+        The acceleration threshold in milli-g (mg) for the impact phase.
+        A value of 2000mg (2.0g) is a good starting point for detecting a
+        sudden stop.
+
+config NO_MOTION_DURATION_MS
+    int "No-motion persistence duration (ms)"
+    default 2000
+    range 1000 5000
+    depends on FALL_LOGIC_ENABLE
+    help
+        The duration in milliseconds that the system must remain stable
+        after an impact to confirm a fall. This helps filter out false
+        positives from quick recoveries.
+
+config FALL_LOGIC_TASK_STACK_SIZE
+    int "Fall logic task stack size (bytes)"
+    default 4096
+    depends on FALL_LOGIC_ENABLE
+    help
+        Stack size for the FreeRTOS task.
+
+config FALL_LOGIC_TASK_PRIORITY
+    int "Fall logic task priority"
+    default 5
+    depends on FALL_LOGIC_ENABLE
+    help
+        Priority of the FreeRTOS task.
+
+endmenu
