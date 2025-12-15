@@ -28,7 +28,7 @@ typedef enum {
   SIM4G_AT_CMD_ATTACH_STATUS_ID,
   SIM4G_AT_CMD_REGISTRATION_STATUS_ID,
 
-  // ⚠️ Bổ sung: Các lệnh cấu hình mạng thiết yếu
+  /* Các lệnh cấu hình mạng thiết yếu */
   SIM4G_AT_CMD_NETWORK_ATTACH_ID, /**< AT+CGATT=1 (GPRS/LTE attach) */
   SIM4G_AT_CMD_ERROR_FORMAT_ID,   /**< AT+CMEE=2 (Bật mã lỗi chi tiết) */
 

@@ -52,7 +52,7 @@ esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
 esp_err_t sim4g_gps_send_sms(const char *phone_number, const char *message,
                              sim4g_network_sms_callback_t callback);
 
-// HÀM sim4g_gps_set_phone_number() ĐÃ BỊ XÓA
+// HÀM sim4g_gps_set_phone_number()
 
 #ifdef __cplusplus
 }

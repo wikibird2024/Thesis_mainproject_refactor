@@ -19,8 +19,6 @@ static const char *TAG = "SIM4G_NETWORK_LOGIC";
 // ────────────────────────────────────────────────────────────────────────
 // Khai báo Toàn cục (Global Declarations)
 // ────────────────────────────────────────────────────────────────────────
-// ⚠️ LƯU Ý KIẾN TRÚC: Việc tham chiếu trực tiếp Mutex này là yếu.
-// Nếu Mutex đã được khai báo extern trong sim4g_at.h, nó sẽ biên dịch.
 extern SemaphoreHandle_t s_at_port_mutex;
 
 #define NETWORK_REQUEST_QUEUE_SIZE 10
@@ -40,6 +38,7 @@ typedef struct {
     struct {
       char apn[64];
     } apn_req;
+
     struct {
       char phone_number[32];
       char message[160];
@@ -54,7 +53,6 @@ typedef struct {
 static QueueHandle_t s_network_request_queue = NULL;
 static void network_logic_task(void *pvParameters);
 static bool send_sms_internal(const char *phone_number, const char *message);
-// Loại bỏ timeout_ms khỏi tham số vì nó nên được lấy từ table
 
 // -----------------------------------------------------------------------------
 // Public API

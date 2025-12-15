@@ -7,7 +7,7 @@
 
 #include "esp_err.h"
 #include "freertos/semphr.h"
-#include "sim4g_at_table.h" // Cần cho sim4g_at_cmd_id_t
+#include "sim4g_at_table.h" /* Cần cho sim4g_at_cmd_id_t */
 #include <stddef.h>
 #include <stdint.h>
 
@@ -15,7 +15,7 @@
 extern "C" {
 #endif
 
-// ⚠️ FIX 2: Thêm khai báo extern cho Mutex
+// Thêm khai báo extern cho Mutex
 extern SemaphoreHandle_t s_at_port_mutex;
 
 /**
@@ -28,7 +28,7 @@ esp_err_t sim4g_at_init(void);
  * @brief Giải phóng AT driver (Mutex và UART).
  * @return ESP_OK nếu thành công.
  */
-esp_err_t sim4g_at_deinit(void); // ⚠️ FIX 1: Thêm hàm deinit
+esp_err_t sim4g_at_deinit(void);
 
 /**
  * @brief Gửi lệnh AT và chờ phản hồi.
@@ -36,9 +36,8 @@ esp_err_t sim4g_at_deinit(void); // ⚠️ FIX 1: Thêm hàm deinit
  * @param command Chuỗi lệnh AT (ví dụ: "AT+CIMI\r\n").
  * @param response_buffer Buffer để lưu trữ phản hồi.
  * @param buffer_size Kích thước tối đa của response_buffer.
- * @param timeout_ms Thời gian chờ tối đa cho lệnh (miligiây).
- * @return ESP_OK nếu lệnh thành công, ESP_ERR_TIMEOUT nếu hết thời gian chờ,
- * hoặc ESP_FAIL nếu lỗi khác.
+ * @param timeout_ms Thời gian chờ tối đa cho lệnh
+ * @return ESP_OK, ESP_ERR_TIMEOUT, ESP_FAIL nếu lỗi khác.
  */
 esp_err_t sim4g_at_send_and_wait(const char *command, char *response_buffer,
                                  size_t buffer_size, uint32_t timeout_ms);
@@ -51,7 +50,7 @@ esp_err_t sim4g_at_send_and_wait(const char *command, char *response_buffer,
  * @param buffer_size Kích thước tối đa của response_buffer.
  * @param timeout_ms Thời gian chờ tùy chỉnh (0 để dùng timeout mặc định từ
  * bảng).
- * @return ESP_OK nếu thành công.
+ * @return ESP_OK if success
  */
 esp_err_t sim4g_at_send_by_id(sim4g_at_cmd_id_t cmd_id, char *response_buffer,
                               size_t buffer_size, uint32_t timeout_ms);

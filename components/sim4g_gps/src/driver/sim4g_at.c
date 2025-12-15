@@ -2,33 +2,28 @@
  * @file sim4g_at.c
  * @brief Thread-safe AT command driver using a Mutex.
  */
-
-// 1. FREE RTOS & ESP-IDF (Kiểu dữ liệu cơ bản phải được include trước)
+#include "sim4g_at.h"
+#include "comm_uart.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
-#include <string.h>
-
-// 2. Component Headers và Dependency
-#include "comm_uart.h" // Chứa định nghĩa comm_result_t và comm_uart_send_command
-#include "sim4g_at.h"
 #include "sim4g_at_table.h"
+#include <string.h>
 
 // -----------------------------------------------------------------------------
 // Global Variables & Configuration
 // -----------------------------------------------------------------------------
-
 static const char *TAG = "SIM4G_AT_DRIVER";
 
-// Các macro Kconfig (Giả định được định nghĩa trong sdkconfig)
+/* Các macro Kconfig */
 #define SIM4G_UART_PORT_NUM CONFIG_SIM4G_GPS_UART_PORT
 #define SIM4G_UART_TX_PIN CONFIG_SIM4G_GPS_UART_TX_PIN
 #define SIM4G_UART_RX_PIN CONFIG_SIM4G_GPS_UART_RX_PIN
 #define SIM4G_UART_BAUD_RATE CONFIG_SIM4G_GPS_BAUD_RATE
 
-// ĐỊNH NGHĨA MUTEX (Đã được khai báo extern trong sim4g_at.h)
+/* Create mutex */
 SemaphoreHandle_t s_at_port_mutex = NULL;
 
 // -----------------------------------------------------------------------------
@@ -76,7 +71,7 @@ esp_err_t sim4g_at_deinit(void) {
 }
 
 // -----------------------------------------------------------------------------
-// Gửi và chờ (Send and Wait)
+// Send and wait
 // -----------------------------------------------------------------------------
 
 esp_err_t sim4g_at_send_and_wait(const char *command, char *response_buffer,
