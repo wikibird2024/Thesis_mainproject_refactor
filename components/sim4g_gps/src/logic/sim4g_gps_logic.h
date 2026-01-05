@@ -6,7 +6,7 @@
  * @brief Logic API for controlling GPS functionality via SIM4G AT commands.
  */
 
-#include "data_manager_types.h" // Chứa định nghĩa gps_data_t (giả định)
+#include "data_manager_types.h"
 #include "esp_err.h"
 
 #ifdef __cplusplus
@@ -22,6 +22,12 @@ typedef void (*sim4g_gps_data_callback_t)(const gps_data_t *gps_data);
  * @brief Initializes the GPS logic task (worker task).
  */
 esp_err_t sim4g_gps_logic_init(void);
+
+/**
+ * @brief De-initializes the GPS logic and cleans up tasks/resources.
+ * @note Đây là hàm bạn đang thiếu trong file .h
+ */
+esp_err_t sim4g_gps_logic_deinit(void);
 
 /**
  * @brief Queues an asynchronous request to get the current GPS location.

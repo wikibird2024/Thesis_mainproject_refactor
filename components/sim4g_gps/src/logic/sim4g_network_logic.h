@@ -24,6 +24,12 @@ typedef void (*sim4g_network_sms_callback_t)(bool success);
 esp_err_t sim4g_network_logic_init(void);
 
 /**
+ * @brief De-initializes the network logic, cleaning up tasks and queues.
+ * @note Đây là hàm bạn cần thêm để sửa lỗi "implicit declaration".
+ */
+esp_err_t sim4g_network_logic_deinit(void);
+
+/**
  * @brief Queues a request to configure APN asynchronously.
  */
 esp_err_t sim4g_network_logic_configure_apn(const char *apn);

@@ -8,15 +8,13 @@
 #include "data_manager_types.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "sdkconfig.h" // Thêm Kconfig
+#include "sdkconfig.h"
 
-// Scale factors from datasheet
 static const float ACCEL_SCALE_FACTOR = 16384.0f; // LSB/g
 static const float GYRO_SCALE_FACTOR = 131.0f;    // LSB/(°/s)
 
 #define COMBINE_BYTES(msb, lsb) ((int16_t)(((msb) << 8) | (lsb)))
 
-// Define the TAG for this module's logs
 static const char *TAG = "MPU6050";
 
 /**
@@ -25,7 +23,7 @@ static const char *TAG = "MPU6050";
 esp_err_t mpu6050_init(void) {
   ESP_LOGI(TAG, "Initializing MPU6050...");
 
-  // Khởi tạo I2C trước khi giao tiếp với MPU6050
+  // Khởi tạo I2C
   esp_err_t err =
       comm_i2c_init(CONFIG_MPU6050_I2C_PORT_NUM, CONFIG_MPU6050_I2C_SDA_PIN,
                     CONFIG_MPU6050_I2C_SCL_PIN, CONFIG_MPU6050_I2C_CLOCK_SPEED);
@@ -34,7 +32,7 @@ esp_err_t mpu6050_init(void) {
     return err;
   }
 
-  // Đã sửa: Thêm tham số cổng I2C
+  // Thêm tham số cổng I2C
   err = comm_i2c_write_byte(CONFIG_MPU6050_I2C_PORT_NUM, MPU6050_ADDR,
                             MPU6050_PWR_MGMT_1, 0x00);
   if (err != ESP_OK) {
@@ -52,7 +50,7 @@ esp_err_t mpu6050_init(void) {
 esp_err_t mpu6050_deinit(void) {
   ESP_LOGI(TAG, "Putting MPU6050 into sleep mode...");
 
-  // Đã sửa: Thêm tham số cổng I2C
+  // Thêm tham số cổng I2C
   esp_err_t err =
       comm_i2c_write_byte(CONFIG_MPU6050_I2C_PORT_NUM, MPU6050_ADDR,
                           MPU6050_PWR_MGMT_1, 0x40); // Set sleep bit
