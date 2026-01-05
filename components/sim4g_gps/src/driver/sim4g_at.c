@@ -34,7 +34,7 @@ SemaphoreHandle_t s_at_port_mutex = NULL;
 
 esp_err_t sim4g_at_init(void) {
   if (s_at_port_mutex != NULL) {
-    return ESP_OK; // Tránh khởi tạo lại nhiều lần
+    return ESP_OK; // Tranh khoi tai nhieu lan
   }
 
   // 1. Khởi tạo UART
