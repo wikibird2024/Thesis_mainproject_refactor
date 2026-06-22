@@ -53,31 +53,44 @@ mainproject_refactor/
 
 ## Component Architecture
 
-Each component follows a **3-layer pattern**:
+Each component is now **self-contained in a single folder** with a flat structure for simplicity:
 
-### Layer Structure (Example: sim4g_gps)
+### Typical Component Structure
+```
+component_name/
+├── CMakeLists.txt                # Build configuration
+├── Kconfig                       # Component-specific options (optional)
+├── README.md                     # Component documentation (optional)
+├── component_name.h              # PUBLIC API header
+├── component_name.c              # Main implementation
+├── component_name_internal.h     # Private headers (optional)
+└── component_name_internal.c     # Internal implementation (optional)
+```
+
+### Example: sim4g_gps
 ```
 sim4g_gps/
 ├── CMakeLists.txt
-├── Kconfig              # Component-specific options
-├── include/
-│   └── sim4g_gps.h      # PUBLIC API only
-└── src/
-    ├── api/
-    │   └── sim4g_gps.c           # API implementation (calls logic)
-    ├── driver/
-    │   ├── sim4g_at.c/h          # Low-level UART driver
-    │   └── sim4g_at_table.h      # AT command strings
-    └── logic/
-        ├── sim4g_gps_logic.c/h        # GPS parsing and callbacks
-        └── sim4g_network_logic.c/h    # Network/SMS handling
+├── Kconfig
+├── sim4g_gps.h                   # Public API
+├── sim4g_gps.c                   # API layer
+├── sim4g_gps_logic.h/c           # Business logic (parsing, state)
+├── sim4g_network_logic.h/c       # Network logic (SMS, APN)
+├── sim4g_at.h/c                  # Driver layer (UART communication)
+└── sim4g_at_table.h/c            # AT command strings & lookup tables
 ```
 
-### Layer Responsibilities
-- **Public API** (`include/`): Clean interface for other components
-- **Logic Layer** (`src/logic/`): Business logic, parsing, state management
-- **Driver Layer** (`src/driver/`): Hardware communication (UART, I2C, GPIO)
-- **Tables/Config** (`src/driver/*_table.h`): Constants and command strings
+### File Naming Convention
+- **Public headers**: `component_name.h` (the only file others include)
+- **Implementation**: `component_name.c` (exports functions from .h)
+- **Internal headers**: `component_name_internal.h` or `component_name_logic.h`
+- **Utilities**: `component_name_utils.c`, `component_name_driver.c`
+
+### Why Flat Structure?
+- Simpler navigation: all component files in one folder
+- Easier for small components: no unnecessary subdirectories
+- Faster access: no need to check both `src/` and `include/`
+- Cleaner git: fewer directory creations/deletions
 
 ### Component Dependencies
 ```
