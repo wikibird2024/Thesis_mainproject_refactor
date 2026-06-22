@@ -1,3 +1,4 @@
-idf_component_register(SRCS "src/debugs.c"
-                       INCLUDE_DIRS "include"
-                    )
+idf_component_register(
+    SRCS "debugs.c"
+    INCLUDE_DIRS "."
+)

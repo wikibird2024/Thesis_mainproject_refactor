@@ -1,22 +1,5 @@
-# alert_coordinator/CMakeLists.txt
 idf_component_register(
-    # Khai báo file nguồn trong thư mục con 'src'
-    SRCS "src/alert_coordinator.c"
-    
-    # Khai báo thư mục header
-    INCLUDE_DIRS "include"
-    
-    # REQUIRES: Public dependencies (Chỉ cần data_manager để định nghĩa struct)
-    REQUIRES 
-        data_manager    
-
-    # PRIV_REQUIRES: Private dependencies (Các component được gọi trong .c)
-    PRIV_REQUIRES 
-        heap
-        log
-        buzzer          
-        led_indicator   
-        sim4g_gps       
-        user_mqtt       
-        json_wrapper    # Component Wrapper của bạn
+    SRCS "alert_coordinator.c"
+    INCLUDE_DIRS "."
+    PRIV_REQUIRES buzzer led_indicator sim4g_gps user_mqtt json_wrapper log data_manager
 )
