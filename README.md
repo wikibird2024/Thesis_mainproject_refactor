@@ -28,7 +28,9 @@ ESP32 (Main Controller)
     └─→ MQTT JSON to broker
 ```
 
-See **[Component Architecture](docs/COMPONENT_ARCHITECTURE.md)** for detailed design.
+See **[Component Architecture](docs/COMPONENT_ARCHITECTURE.md)** for detailed design,
+and **[Flash Layout and OTA](docs/FLASH_LAYOUT_AND_OTA.md)** for the bootloader,
+partitions and firmware updates.
 
 ## Hardware Pinout
 
@@ -121,6 +123,7 @@ idf.py monitor -p /dev/ttyUSB0
 mainproject_refactor/
 ├── docs/                          # Documentation
 │   ├── COMPONENT_ARCHITECTURE.md  # Design patterns, data flows
+│   ├── FLASH_LAYOUT_AND_OTA.md    # Partitions, bootloader, OTA, releases
 │   ├── CLEANUP_SUMMARY.md         # Refactoring history
 │   └── API_REFERENCE.txt          # Function list by component
 ├── tools/                         # Utility scripts
@@ -138,14 +141,19 @@ mainproject_refactor/
 │   ├── json_wrapper/              # json_wrapper.{h,c}
 │   ├── led_indicator/             # led_indicator.{h,c}
 │   ├── mpu6050/                   # mpu6050.{h,c}
+│   ├── ota_update/                # ota_update.{h,c} - OTA download, rollback
 │   ├── sim4g_gps/                 # sim4g_{gps,at,network_logic}.{h,c}
 │   ├── user_mqtt/                 # user_mqtt.{h,c}
 │   └── wifi_connect/              # wifi_connect.{h,c}
 ├── main/                          # Application entry point
-│   ├── main.c                     # ESP-IDF entry point (bootloader)
+│   ├── main.c                     # ESP-IDF app entry point (app_main)
 │   ├── app_main.c                 # App logic & task orchestration
 │   └── app_main.h
 ├── CMakeLists.txt                 # Root build config
+├── partitions.csv                 # Flash layout: 2 app slots (OTA)
+├── sdkconfig.defaults             # Committed build settings
+├── sdkconfig.release              # Extra settings for release builds
+├── version.txt                    # App version, raise every release
 ├── Kconfig.toplevel               # Global build options
 ├── CONTRIBUTING.md                # Build & development guide
 └── README.md                      # This file

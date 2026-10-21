@@ -40,6 +40,26 @@ esp_err_t user_mqtt_deinit(void);
 esp_mqtt_client_handle_t user_mqtt_get_client(void);
 
 /**
+ * @brief Callback for a message received on a subscribed topic.
+ *
+ * @param payload     Message bytes, NOT null-terminated.
+ * @param payload_len Number of bytes in payload.
+ */
+typedef void (*user_mqtt_message_callback_t)(const char *payload,
+                                             int payload_len);
+
+/**
+ * @brief Sets the function called when a message arrives on the OTA topic.
+ *
+ * The topic is CONFIG_USER_MQTT_OTA_TOPIC (empty = OTA commands off). The
+ * payload is the HTTPS link to the new firmware image. The callback runs in
+ * the MQTT task, so it must return quickly.
+ *
+ * @param callback Function to call, or NULL to ignore OTA commands.
+ */
+void user_mqtt_set_ota_command_callback(user_mqtt_message_callback_t callback);
+
+/**
  * @brief Publishes a status message to the MQTT broker.
  *
  * @param payload The JSON payload string to publish.

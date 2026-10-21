@@ -1,0 +1,7 @@
+# Extra settings for release builds, added on top of sdkconfig.defaults:
+#   idf.py -B build_release -D SDKCONFIG=build_release/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" build
+
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

@@ -59,6 +59,28 @@ menu "Fall Detection System Configuration"
     endmenu
     
     # ──────────────────────────────────────────────────────────
+    # Self-test after a firmware update (OTA rollback)
+    # ──────────────────────────────────────────────────────────
+    menu "Update Self-Test"
+
+        config APP_SELF_TEST_TIMEOUT_MS
+            int "Self-test time limit (ms)"
+            default 60000
+            help
+                On the first boot after an update, the 4G module must answer
+                and MQTT must connect within this time. Otherwise the device
+                goes back to the previous firmware.
+
+        config APP_SELF_TEST_FORCE_FAIL
+            bool "Force the self-test to fail (testing only)"
+            default n
+            help
+                Build an image that always fails its self-test, to check that
+                rollback works. Never ship an image with this on.
+
+    endmenu
+
+    # ──────────────────────────────────────────────────────────
     # Cấu hình 4G/GPS (SĐT Mặc định)
     # ──────────────────────────────────────────────────────────
     menu "SIM/GPS Configuration"

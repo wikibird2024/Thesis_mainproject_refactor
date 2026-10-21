@@ -1,6 +1,7 @@
 # ESP32 project .gitignore
 # ESP-IDF build files
 /build/
+/build_release/
 /*.elf
 /*.bin
 /*.map

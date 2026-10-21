@@ -1,0 +1,24 @@
+menu "OTA Update Configuration"
+
+config OTA_UPDATE_HTTP_TIMEOUT_MS
+    int "HTTP receive timeout (ms)"
+    default 10000
+    help
+        How long to wait for data from the firmware server before the
+        update is stopped.
+
+config OTA_UPDATE_TASK_STACK_SIZE
+    int "OTA task stack size (bytes)"
+    default 8192
+    help
+        Stack of the download task. TLS needs a large stack.
+
+config OTA_UPDATE_TASK_PRIORITY
+    int "OTA task priority"
+    range 0 24
+    default 3
+    help
+        Keep it below the fall detection task so alarms are not delayed
+        during a download.
+
+endmenu

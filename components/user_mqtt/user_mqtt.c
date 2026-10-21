@@ -10,6 +10,7 @@
 static const char *TAG = "USER_MQTT";
 
 static esp_mqtt_client_handle_t s_mqtt_client = NULL;
+static user_mqtt_message_callback_t s_ota_command_callback = NULL;
 
 // The Adafruit IO root CA certificate is embedded at build time.
 extern const uint8_t
@@ -22,6 +23,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
   case MQTT_EVENT_CONNECTED:
     ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
     data_manager_set_mqtt_status(true);
+    if (CONFIG_USER_MQTT_OTA_TOPIC[0] != '\0') {
+      esp_mqtt_client_subscribe(s_mqtt_client, CONFIG_USER_MQTT_OTA_TOPIC, 1);
+    }
     break;
   case MQTT_EVENT_DISCONNECTED:
     ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -33,6 +37,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
   case MQTT_EVENT_DATA:
     ESP_LOGI(TAG, "MQTT_EVENT_DATA. Topic: %.*s, Data: %.*s", event->topic_len,
              event->topic, event->data_len, event->data);
+    // OTA command: payload is the firmware URL (only whole, unsplit messages)
+    if (s_ota_command_callback != NULL &&
+        event->topic_len == (int)strlen(CONFIG_USER_MQTT_OTA_TOPIC) &&
+        strncmp(event->topic, CONFIG_USER_MQTT_OTA_TOPIC, event->topic_len) ==
+            0 &&
+        event->data_len == event->total_data_len) {
+      s_ota_command_callback(event->data, event->data_len);
+    }
     break;
   case MQTT_EVENT_ERROR:
     ESP_LOGE(TAG, "MQTT_EVENT_ERROR");
@@ -115,6 +127,10 @@ esp_err_t user_mqtt_deinit(void) {
 }
 
 esp_mqtt_client_handle_t user_mqtt_get_client(void) { return s_mqtt_client; }
+
+void user_mqtt_set_ota_command_callback(user_mqtt_message_callback_t callback) {
+  s_ota_command_callback = callback;
+}
 
 // New API functions to publish to specific topics
 esp_err_t user_mqtt_publish_status(const char *payload) {

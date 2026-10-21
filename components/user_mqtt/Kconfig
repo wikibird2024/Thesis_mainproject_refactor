@@ -35,6 +35,14 @@ config USER_MQTT_ALERT_TOPIC
     help
         The topic used for critical fall alert messages (e.g., your_username/feeds/fall-alert).
 
+config USER_MQTT_OTA_TOPIC
+    string "MQTT OTA Command Topic"
+    default ""
+    help
+        The device listens on this topic for firmware updates. The message
+        is the HTTPS link to the new image (e.g. your_username/feeds/ota).
+        Leave empty to turn remote updates off.
+
 config USER_MQTT_PERIODIC_PUBLISH_INTERVAL_MS
     int "Interval for periodic MQTT publishing (ms)"
     default 30000

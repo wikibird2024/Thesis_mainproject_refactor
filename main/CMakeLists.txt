@@ -11,7 +11,9 @@ idf_component_register(
         esp_common
         esp_timer
         nvs_flash
+        esp_app_format
 
+        ota_update
         user_mqtt
         json_wrapper
         data_manager
