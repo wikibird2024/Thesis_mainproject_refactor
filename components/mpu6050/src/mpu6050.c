@@ -5,7 +5,7 @@
 
 #include "mpu6050.h"
 #include "comm_i2c.h"
-#include "data_manager_types.h"
+#include "device_state_types.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "sdkconfig.h"

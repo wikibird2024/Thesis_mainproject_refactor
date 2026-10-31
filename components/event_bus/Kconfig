@@ -1,0 +1,27 @@
+menu "Event Bus Configuration"
+
+    config EVENT_BUS_QUEUE_LENGTH
+        int "Event bus queue length"
+        default 10
+        help
+            The maximum number of events that can be queued.
+
+    config EVENT_BUS_TASK_STACK_SIZE
+        int "Event bus task stack size"
+        default 4096
+        help
+            Stack size in bytes for the event bus task.
+
+    config EVENT_BUS_TASK_PRIORITY
+        int "Event bus task priority"
+        default 5
+        help
+            Priority for the event bus task.
+
+    config EVENT_BUS_QUEUE_TIMEOUT_MS
+        int "Event queue timeout in ms"
+        default 100
+        help
+            Timeout in milliseconds for sending an event to the queue.
+
+endmenu

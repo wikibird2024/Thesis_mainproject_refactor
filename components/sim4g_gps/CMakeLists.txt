@@ -14,7 +14,7 @@ idf_component_register(
         "src/driver"
         "src/logic"
     REQUIRES
-        driver log data_manager
+        driver log device_state
     PRIV_REQUIRES
-        freertos esp_timer comm user_mqtt
+        freertos esp_timer comm cloud_mqtt
 )

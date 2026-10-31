@@ -12,15 +12,15 @@ idf_component_register(
         esp_timer
         nvs_flash
 
-        user_mqtt
-        json_wrapper
-        data_manager
+        cloud_mqtt
+        json_payload
+        device_state
         comm
         mpu6050
         fall_logic
         sim4g_gps
-        wifi_connect
-        event_handler
+        wifi_link
+        event_bus
         buzzer
         led_indicator
         alert_coordinator

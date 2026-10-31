@@ -6,7 +6,7 @@
  * @brief Logic API for controlling GPS functionality via SIM4G AT commands.
  */
 
-#include "data_manager_types.h"
+#include "device_state_types.h"
 #include "esp_err.h"
 
 #ifdef __cplusplus

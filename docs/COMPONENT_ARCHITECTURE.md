@@ -128,7 +128,7 @@ esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);
 
 ---
 
-### 5. **user_mqtt** — MQTT Client Wrapper
+### 5. **cloud_mqtt** — MQTT Client Wrapper
 **Purpose:** Publish system status and alerts to MQTT broker  
 **Pattern:** Singleton wrapper around esp_mqtt_client  
 
@@ -152,7 +152,7 @@ esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);
 
 ---
 
-### 6. **wifi_connect** — WiFi Manager
+### 6. **wifi_link** — WiFi Manager
 **Purpose:** Connect to WiFi, handle reconnection  
 **Pattern:** Event-based state manager  
 
@@ -163,14 +163,14 @@ esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);
 
 **API:**
 ```c
-esp_err_t wifi_connect_sta(TickType_t timeout_ticks);
-bool wifi_is_connected(void);
-int wifi_get_rssi(void);
+esp_err_t wifi_link_connect_sta(TickType_t timeout_ticks);
+bool wifi_link_is_connected(void);
+int wifi_link_get_rssi(void);
 ```
 
 ---
 
-### 7. **data_manager** — State Storage
+### 7. **device_state** — State Storage
 **Purpose:** Centralized device state (NVS + RAM cache)  
 **Pattern:** Singleton with getters/setters  
 
@@ -184,7 +184,7 @@ int wifi_get_rssi(void);
 
 ---
 
-### 8. **event_handler** — Event Bus
+### 8. **event_bus** — Event Bus
 **Purpose:** Decouple event sources from subscribers  
 **Pattern:** Observer pattern (publish-subscribe)  
 
@@ -195,12 +195,12 @@ typedef enum {
   SYSTEM_EVENT_FALL_DETECTED,
   SYSTEM_EVENT_GPS_READY,
   SYSTEM_EVENT_ALERT_SENT,
-} system_event_t;
+} event_bus_event_t;
 ```
 
 **Usage:**
 ```c
-event_handler_send_event(SYSTEM_EVENT_FALL_DETECTED);
+event_bus_send(SYSTEM_EVENT_FALL_DETECTED);
   // Listeners can subscribe and react independently
 ```
 
@@ -234,14 +234,14 @@ esp_err_t comm_pwm_init(int pin, int freq, ledc_channel_t *channel_out);
 
 ---
 
-### 10. **json_wrapper** — JSON Payload Builder
+### 10. **json_payload** — JSON Payload Builder
 **Purpose:** Generate MQTT payloads  
 **Pattern:** Builder/Formatter  
 
 **API:**
 ```c
-char *json_wrapper_create_status_payload(void);   // Malloc'd JSON
-char *json_wrapper_create_alert_payload(void);    // Malloc'd JSON
+char *json_payload_create_status(void);   // Malloc'd JSON
+char *json_payload_create_alert(void);    // Malloc'd JSON
   // Caller must free()
 ```
 
@@ -264,11 +264,11 @@ Timer (30s)
   ↓
 mqtt_status_publisher_task
   ↓
-json_wrapper_create_status_payload()
+json_payload_create_status()
   ↓
-data_manager_get_*() ← reads current state
+device_state_get_*() ← reads current state
   ↓
-user_mqtt_publish_status()
+cloud_mqtt_publish_status()
   ↓
 MQTT broker
 ```
@@ -297,8 +297,8 @@ alert_coordinator_trigger_fall_alert()
   │    callback → alert_coordinator_trigger_fall_alert(gps_data)
   │    ↓
   │    sim4g_send_sms(phone_number, location)
-  │    user_mqtt_publish_alert(json_payload)
-  └─→ user_mqtt_publish_alert() [fallback, no fresh GPS]
+  │    cloud_mqtt_publish_alert(json_payload)
+  └─→ cloud_mqtt_publish_alert() [fallback, no fresh GPS]
 ```
 
 ---
@@ -347,7 +347,7 @@ alert_coordinator_trigger_fall_alert()
 1. Create `components/temp_sensor/`
 2. Follow mpu6050 pattern: API → Logic → Driver
 3. Add read task to app_main.c
-4. Publish to MQTT via json_wrapper
+4. Publish to MQTT via json_payload
 
 ### New Configuration Option
 1. Add to `Kconfig.toplevel`
@@ -360,7 +360,7 @@ alert_coordinator_trigger_fall_alert()
 
 ### Unit Tests (Per-Component)
 - Mock sensor data → verify fall_logic FSM transitions
-- Mock MQTT client → verify json_wrapper output
+- Mock MQTT client → verify json_payload output
 - Mock GPIO/UART → verify driver communication
 
 ### Integration Tests (Multiple Components)

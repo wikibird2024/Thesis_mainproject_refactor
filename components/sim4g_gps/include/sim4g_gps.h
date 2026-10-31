@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-#include "data_manager_types.h"
+#include "device_state_types.h"
 #include "esp_err.h"
 
 // -----------------------------------------------------------------------------
@@ -43,7 +43,7 @@ esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
 /**
  * @brief Sends an SMS message to a specified phone number asynchronously.
  * The number is provided by the calling component (e.g., app_main or
- * data_manager).
+ * device_state).
  * @param phone_number The recipient's phone number as a null-terminated string.
  * @param message The message content.
  * @param callback The function to be called with the result.

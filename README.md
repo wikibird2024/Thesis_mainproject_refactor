@@ -131,13 +131,13 @@ mainproject_refactor/
 │   ├── mpu6050/                   # Accelerometer driver
 │   ├── sim4g_gps/                 # 4G + GPS module
 │   ├── alert_coordinator/         # Multi-channel alerts
-│   ├── user_mqtt/                 # MQTT client wrapper
-│   ├── wifi_connect/              # WiFi manager
-│   ├── data_manager/              # Centralized state
-│   ├── event_handler/             # Event bus
+│   ├── cloud_mqtt/                 # MQTT client wrapper
+│   ├── wifi_link/              # WiFi manager
+│   ├── device_state/              # Centralized state
+│   ├── event_bus/             # Event bus
 │   ├── buzzer, led_indicator/     # Actuators
 │   ├── comm/                      # GPIO, UART, I2C, PWM helpers
-│   ├── json_wrapper/              # MQTT payload builder
+│   ├── json_payload/              # MQTT payload builder
 │   └── debugs/                    # Logging & diagnostics
 ├── main/                          # Application entry point
 │   ├── main.c                     # ESP-IDF entry point
@@ -170,7 +170,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed build instructions and devel
    ↓
 8. GPS ready → callback triggers alert_coordinator_trigger_fall_alert(gps_data)
    ↓
-9. sim4g_send_sms() + user_mqtt_publish_alert()
+9. sim4g_send_sms() + cloud_mqtt_publish_alert()
    ↓
 10. Alerts reach phone + MQTT broker within 30-60 seconds
 ```

@@ -1,8 +1,8 @@
 #ifndef ALERT_COORDINATOR_H
 #define ALERT_COORDINATOR_H
 
-#include "data_manager.h"       // Cần cho MAX_PHONE_NUMBER_LEN
-#include "data_manager_types.h" // Cần cho gps_data_t
+#include "device_state.h"       // Cần cho MAX_PHONE_NUMBER_LEN
+#include "device_state_types.h" // Cần cho gps_data_t
 #include "esp_err.h"
 
 #ifdef __cplusplus

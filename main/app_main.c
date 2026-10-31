@@ -17,16 +17,16 @@
 // --- Component Headers ---
 #include "alert_coordinator.h"
 #include "buzzer.h"
-#include "data_manager.h"
-#include "event_handler.h"
+#include "device_state.h"
+#include "event_bus.h"
 #include "fall_logic.h"
-#include "json_wrapper.h"
+#include "json_payload.h"
 #include "led_indicator.h"
 #include "mpu6050.h"
 #include "nvs_flash.h"
 #include "sim4g_gps.h"
-#include "user_mqtt.h"
-#include "wifi_connect.h"
+#include "cloud_mqtt.h"
+#include "wifi_link.h"
 
 static const char *TAG = "APP_MAIN";
 
@@ -66,7 +66,7 @@ static void alert_dispatcher_task(void *param) {
       /* 1. Instant Local Response */
       buzzer_activate();
       led_indicator_set_mode(LED_MODE_BLINK_ALERT);
-      data_manager_set_fall_status(true);
+      device_state_set_fall_detected(true);
 
       /* 2. Remote Alert Coordination */
       ESP_LOGI(TAG, "Requesting GPS location for remote alert...");
@@ -122,9 +122,9 @@ static void mqtt_status_publisher_task(void *param) {
   while (1) {
     vTaskDelay(pdMS_TO_TICKS(CONFIG_MQTT_STATUS_PUBLISH_MS));
 
-    char *json_payload = json_wrapper_create_status_payload();
+    char *json_payload = json_payload_create_status();
     if (json_payload) {
-      user_mqtt_publish_status(json_payload);
+      cloud_mqtt_publish_status(json_payload);
       free(json_payload); /* Free memory allocated by cJSON wrapper */
     }
   }
@@ -152,10 +152,10 @@ static esp_err_t init_components(void) {
     return ESP_ERR_NO_MEM;
 
   /* 3. Connectivity and Managers */
-  ESP_ERROR_CHECK(data_manager_init());
-  ESP_ERROR_CHECK(event_handler_init());
-  ESP_ERROR_CHECK(wifi_connect_sta(pdMS_TO_TICKS(10000)));
-  ESP_ERROR_CHECK(user_mqtt_init());
+  ESP_ERROR_CHECK(device_state_init());
+  ESP_ERROR_CHECK(event_bus_init());
+  ESP_ERROR_CHECK(wifi_link_connect_sta(pdMS_TO_TICKS(10000)));
+  ESP_ERROR_CHECK(cloud_mqtt_init());
 
   /* 4. Sensors and Actuators */
   ESP_ERROR_CHECK(buzzer_init());
@@ -164,7 +164,7 @@ static esp_err_t init_components(void) {
   ESP_ERROR_CHECK(sim4g_gps_init());
 
   /* Default Configurations */
-  data_manager_set_phone_number(CONFIG_SIM4G_DEFAULT_PHONE);
+  device_state_set_phone_number(CONFIG_SIM4G_DEFAULT_PHONE);
 
   return ESP_OK;
 }

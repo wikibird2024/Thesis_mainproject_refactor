@@ -87,10 +87,10 @@ main (app_main.c)
 │   ├── buzzer
 │   ├── led_indicator
 │   ├── sim4g_gps        (sends SMS)
-│   └── user_mqtt        (publishes JSON)
-├── data_manager         (state storage)
-├── event_handler        (event bus)
-└── wifi_connect         (connectivity)
+│   └── cloud_mqtt        (publishes JSON)
+├── device_state         (state storage)
+├── event_bus        (event bus)
+└── wifi_link         (connectivity)
 ```
 
 ## Adding a New Component

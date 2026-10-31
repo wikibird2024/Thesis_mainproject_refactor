@@ -6,9 +6,9 @@ idf_component_register(
     # Khai báo thư mục header
     INCLUDE_DIRS "include"
     
-    # REQUIRES: Public dependencies (Chỉ cần data_manager để định nghĩa struct)
+    # REQUIRES: Public dependencies (Chỉ cần device_state để định nghĩa struct)
     REQUIRES 
-        data_manager    
+        device_state    
 
     # PRIV_REQUIRES: Private dependencies (Các component được gọi trong .c)
     PRIV_REQUIRES 
@@ -17,6 +17,6 @@ idf_component_register(
         buzzer          
         led_indicator   
         sim4g_gps       
-        user_mqtt       
-        json_wrapper    # Component Wrapper của bạn
+        cloud_mqtt       
+        json_payload    # Component Wrapper của bạn
 )

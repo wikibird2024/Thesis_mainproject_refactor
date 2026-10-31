@@ -3,7 +3,7 @@
 #ifndef FALL_LOGIC_H
 #define FALL_LOGIC_H
 
-#include "data_manager_types.h"
+#include "device_state_types.h"
 #include "esp_err.h"
 
 #ifdef __cplusplus
@@ -52,7 +52,7 @@ fall_logic_state_t fall_logic_check(const sensor_data_t *data,
 #ifndef FALL_LOGIC_H
 #define FALL_LOGIC_H
 
-#include "data_manager_types.h"
+#include "device_state_types.h"
 #include "esp_err.h"
 
 #ifdef __cplusplus

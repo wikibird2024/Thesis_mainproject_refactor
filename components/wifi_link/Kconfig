@@ -1,0 +1,34 @@
+menu "Wi-Fi Configuration"
+
+    config WIFI_LINK_SSID
+        string "Wi-Fi SSID"
+        default "ESP32_WIFI"
+        help
+            Network name (SSID) to connect to
+
+    config WIFI_LINK_PASSWORD
+        string "Wi-Fi Password"
+        default "esp32pass"
+        help
+            Password for the Wi-Fi network (min 8 characters)
+
+    config WIFI_LINK_MAX_RETRY
+        int "Maximum connection retries"
+        default 5
+        range 1 10
+        help
+            Number of times to retry connecting (1-10)
+
+    config WIFI_LINK_TIMEOUT_MS
+        int "Wi-Fi connect default timeout (ms)"
+        default 30000
+        help
+            Used as default connection timeout in code (e.g. retry loop).
+
+    config WIFI_LINK_AUTO_RECONNECT
+        bool "Enable auto reconnect"
+        default y
+        help
+            Automatically try to reconnect on disconnect.
+
+endmenu

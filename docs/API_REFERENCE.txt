@@ -14,48 +14,48 @@ esp_err_t buzzer_activate(void);
 esp_err_t buzzer_stop(void);
 esp_err_t buzzer_deinit(void);
 
-📁 File: components/data_manager/include/data_manager_types.h
+📁 File: components/device_state/include/device_state_types.h
 --------------------------------------------
 
-📁 File: components/data_manager/include/data_manager.h
+📁 File: components/device_state/include/device_state.h
 --------------------------------------------
-esp_err_t data_manager_init(void);
-void data_manager_deinit(void);
-esp_err_t data_manager_get_device_state(device_state_t *state);
-esp_err_t data_manager_set_device_state(const device_state_t *state);
-bool data_manager_get_fall_status(void);
-esp_err_t data_manager_get_gps_data(gps_data_t *data);
-bool data_manager_get_wifi_status(void);
-bool data_manager_get_mqtt_status(void);
-esp_err_t data_manager_get_device_id(char *id_buffer, size_t buffer_size);
-esp_err_t data_manager_set_fall_status(bool status);
-esp_err_t data_manager_set_gps_data(const gps_data_t *data);
-esp_err_t data_manager_set_wifi_status(bool connected);
-esp_err_t data_manager_set_mqtt_status(bool connected);
-esp_err_t data_manager_set_sim_status(bool registered);
-esp_err_t data_manager_set_device_id(const char *id);
-esp_err_t data_manager_set_phone_number(const char *number);
-esp_err_t data_manager_get_phone_number(char *buffer, size_t buffer_size);
+esp_err_t device_state_init(void);
+void device_state_deinit(void);
+esp_err_t device_state_get(device_state_t *state);
+esp_err_t device_state_set(const device_state_t *state);
+bool device_state_is_fall_detected(void);
+esp_err_t device_state_get_gps(gps_data_t *data);
+bool device_state_is_wifi_connected(void);
+bool device_state_is_mqtt_connected(void);
+esp_err_t device_state_get_device_id(char *id_buffer, size_t buffer_size);
+esp_err_t device_state_set_fall_detected(bool status);
+esp_err_t device_state_set_gps(const gps_data_t *data);
+esp_err_t device_state_set_wifi_connected(bool connected);
+esp_err_t device_state_set_mqtt_connected(bool connected);
+esp_err_t device_state_set_sim_registered(bool registered);
+esp_err_t device_state_set_device_id(const char *id);
+esp_err_t device_state_set_phone_number(const char *number);
+esp_err_t device_state_get_phone_number(char *buffer, size_t buffer_size);
 
-📁 File: components/user_mqtt/include/user_mqtt.h
+📁 File: components/cloud_mqtt/include/cloud_mqtt.h
 --------------------------------------------
-esp_err_t user_mqtt_init(void);
-esp_err_t user_mqtt_deinit(void);
-esp_mqtt_client_handle_t user_mqtt_get_client(void);
-esp_err_t user_mqtt_publish_status(const char *payload);
-esp_err_t user_mqtt_publish_alert(const char *payload);
+esp_err_t cloud_mqtt_init(void);
+esp_err_t cloud_mqtt_deinit(void);
+esp_mqtt_client_handle_t cloud_mqtt_get_client(void);
+esp_err_t cloud_mqtt_publish_status(const char *payload);
+esp_err_t cloud_mqtt_publish_alert(const char *payload);
 
-📁 File: components/wifi_connect/include/wifi_connect.h
+📁 File: components/wifi_link/include/wifi_link.h
 --------------------------------------------
-esp_err_t wifi_connect_sta(TickType_t timeout_ticks);
-esp_err_t wifi_disconnect(void);
-esp_err_t wifi_reconnect(TickType_t timeout_ticks);
-bool wifi_is_connected(void);
-esp_err_t wifi_get_ip_info(char *ip_str, size_t ip_str_len);
-int wifi_get_rssi(void);
-esp_err_t wifi_set_credentials(const char *ssid, const char *password);
-esp_err_t wifi_start_ap_mode(const char *ssid, const char *password);
-esp_err_t wifi_connect_deinit(void);
+esp_err_t wifi_link_connect_sta(TickType_t timeout_ticks);
+esp_err_t wifi_link_disconnect(void);
+esp_err_t wifi_link_reconnect(TickType_t timeout_ticks);
+bool wifi_link_is_connected(void);
+esp_err_t wifi_link_get_ip(char *ip_str, size_t ip_str_len);
+int wifi_link_get_rssi(void);
+esp_err_t wifi_link_set_credentials(const char *ssid, const char *password);
+esp_err_t wifi_link_start_ap(const char *ssid, const char *password);
+esp_err_t wifi_link_deinit(void);
 
 📁 File: components/sim4g_gps/include/sim4g_gps.h
 --------------------------------------------
@@ -114,10 +114,10 @@ void comm_i2c_deinit(i2c_port_t i2c_port_num);
 esp_err_t fall_logic_init(void);
 esp_err_t fall_logic_init(void);
 
-📁 File: components/json_wrapper/include/json_wrapper.h
+📁 File: components/json_payload/include/json_payload.h
 --------------------------------------------
-char *json_wrapper_create_status_payload(void);
-char *json_wrapper_create_alert_payload(void);
+char *json_payload_create_status(void);
+char *json_payload_create_alert(void);
 
 📁 File: components/debugs/include/debugs.h
 --------------------------------------------
@@ -131,11 +131,11 @@ esp_err_t led_indicator_set_mode(led_mode_t mode);
 led_mode_t led_indicator_get_mode(void);
 void led_indicator_deinit(void);
 
-📁 File: components/event_handler/include/event_handler.h
+📁 File: components/event_bus/include/event_bus.h
 --------------------------------------------
-esp_err_t event_handler_init(void);
-esp_err_t event_handler_deinit(void);
-esp_err_t event_handler_send_event(system_event_t event);
+esp_err_t event_bus_init(void);
+esp_err_t event_bus_deinit(void);
+esp_err_t event_bus_send(event_bus_event_t event);
 
 📁 File: components/alert_coordinator/include/alert_coordinator.h
 --------------------------------------------

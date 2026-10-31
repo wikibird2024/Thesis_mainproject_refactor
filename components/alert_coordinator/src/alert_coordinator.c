@@ -5,13 +5,13 @@
 
 #include "alert_coordinator.h"
 #include "buzzer.h"
-#include "data_manager.h"
+#include "device_state.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
-#include "json_wrapper.h"
+#include "json_payload.h"
 #include "led_indicator.h"
 #include "sim4g_gps.h"
-#include "user_mqtt.h"
+#include "cloud_mqtt.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -31,7 +31,7 @@ static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
   }
 
   char phone_number[MAX_PHONE_NUMBER_LEN] = {0};
-  if (data_manager_get_phone_number(phone_number, sizeof(phone_number)) ==
+  if (device_state_get_phone_number(phone_number, sizeof(phone_number)) ==
           ESP_OK &&
       strlen(phone_number) > 0) {
 
@@ -68,9 +68,9 @@ static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
 #endif
 
   // Sử dụng phiên bản void() để tránh lỗi biên dịch,
-  // *giả định json_wrapper.c sẽ tự lấy GPS data nếu cần.*
+  // *giả định json_payload.c sẽ tự lấy GPS data nếu cần.*
   ESP_LOGD(TAG, "[CHK] Attempting to create JSON payload.");
-  char *json_payload = json_wrapper_create_alert_payload();
+  char *json_payload = json_payload_create_alert();
 
   if (!json_payload) {
     ESP_LOGE(TAG, "Failed to create JSON payload (Low Memory?).");
@@ -79,7 +79,7 @@ static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
 
   // Checkpoint: Ngay trước khi gọi hàm blocking/queuing
   ESP_LOGD(TAG, "[CHK] Attempting to publish MQTT alert.");
-  esp_err_t mqtt_ret = user_mqtt_publish_alert(json_payload);
+  esp_err_t mqtt_ret = cloud_mqtt_publish_alert(json_payload);
 
   free(json_payload); // Giải phóng bộ nhớ
 
@@ -121,7 +121,7 @@ esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data) {
            (alert_res & ALERT_RESULT_SUCCESS) ? "YES" : "NO", alert_res);
 
   // Reset trạng thái cục bộ
-  data_manager_set_fall_status(false);
+  device_state_set_fall_detected(false);
 
   // DỪNG CẢNH BÁO
   if (buzzer_stop() != ESP_OK)

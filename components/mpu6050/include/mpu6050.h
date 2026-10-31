@@ -13,7 +13,7 @@ extern "C" {
 #include <stdbool.h>
 
 // THAY ĐỔI: Thêm include cho file định nghĩa kiểu dữ liệu chung.
-#include "data_manager_types.h"
+#include "device_state_types.h"
 
 // Default I2C address and MPU6050 register map
 // ĐÃ SỬA LỖI: Khoảng trắng giữa 0x68 và ///< đã được làm sạch.
@@ -26,8 +26,8 @@ extern "C" {
 /*
  * ĐÃ XÓA: Định nghĩa struct sensor_data_t
  *
- * Lý do: Đã di chuyển struct này đến file data_manager_types.h.
- * Driver mpu6050.h hiện chỉ cần include data_manager_types.h để biết định
+ * Lý do: Đã di chuyển struct này đến file device_state_types.h.
+ * Driver mpu6050.h hiện chỉ cần include device_state_types.h để biết định
  * nghĩa. Điều này loại bỏ sự ràng buộc chặt chẽ với các component khác.
  */
 
