@@ -1,8 +1,8 @@
 #ifndef ALERT_COORDINATOR_H
 #define ALERT_COORDINATOR_H
 
-#include "device_state.h"       // Cần cho MAX_PHONE_NUMBER_LEN
-#include "device_state_types.h" // Cần cho gps_data_t
+#include "device_state.h"       // Cần cho DEVICE_STATE_PHONE_MAX_LEN
+#include "device_state_types.h" // Cần cho gps_location_t
 #include "esp_err.h"
 
 #ifdef __cplusplus
@@ -32,7 +32,7 @@ typedef enum {
  * @note Hàm này có thể blocking nếu được gọi trực tiếp. Nên gọi từ worker task
  * nếu muốn non-blocking.
  */
-esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);
+esp_err_t alert_coordinator_trigger_fall_alert(const gps_location_t *gps_data);
 
 #ifdef __cplusplus
 }

@@ -13,7 +13,8 @@
  * - CONFIG_DEBUGS_TASK_PRIORITY         Priority of the debug task.
  */
 
-#pragma once
+#ifndef DEBUGS_H
+#define DEBUGS_H
 
 #include <stdbool.h>
 #include "esp_log.h"
@@ -54,3 +55,5 @@ void debugs_set_periodic_log(bool enable);
 #ifdef __cplusplus
 }
 #endif
+
+#endif // DEBUGS_H

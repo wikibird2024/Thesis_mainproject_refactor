@@ -32,7 +32,7 @@ static const char *TAG = "APP_MAIN";
 
 // --- Event Definitions ---
 #define FALL_ALERT_QUEUE_SIZE 5
-static QueueHandle_t g_fall_alert_queue = NULL;
+static QueueHandle_t s_fall_alert_queue = NULL;
 
 typedef struct {
   uint64_t timestamp_us;
@@ -43,7 +43,7 @@ static fall_logic_state_t s_fall_state = FALL_LOGIC_STATE_NORMAL;
 // -----------------------------------------------------------------------------
 // GPS Alert Wrapper (Callback from SIM4G Component)
 // -----------------------------------------------------------------------------
-static void sim4g_gps_alert_wrapper(const gps_data_t *gps_data) {
+static void sim4g_gps_alert_wrapper(const gps_location_t *gps_data) {
   ESP_LOGI(TAG, "GPS data callback received. Forwarding to Alert Coordinator.");
 
   /* Trigger coordinator to send SMS and MQTT with current coordinates */
@@ -53,13 +53,13 @@ static void sim4g_gps_alert_wrapper(const gps_data_t *gps_data) {
 // -----------------------------------------------------------------------------
 // ALERT DISPATCHER TASK: Handles reactions when a fall event occurs
 // -----------------------------------------------------------------------------
-static void alert_dispatcher_task(void *param) {
+static void alert_dispatch_task(void *arg) {
   fall_event_t event;
   ESP_LOGI(TAG, "Alert Dispatcher Task started.");
 
   while (1) {
     /* Task blocks indefinitely until an event is received in the queue */
-    if (xQueueReceive(g_fall_alert_queue, &event, portMAX_DELAY) == pdPASS) {
+    if (xQueueReceive(s_fall_alert_queue, &event, portMAX_DELAY) == pdPASS) {
       ESP_LOGE(TAG, "!!! FALL EVENT DETECTED at %llu us !!!",
                event.timestamp_us);
 
@@ -85,8 +85,8 @@ static void alert_dispatcher_task(void *param) {
 // -----------------------------------------------------------------------------
 // FALL DETECTION TASK: Monitors MPU6050 and Fall Logic
 // -----------------------------------------------------------------------------
-static void fall_detection_coordinator_task(void *param) {
-  sensor_data_t sensor_data;
+static void fall_detect_task(void *arg) {
+  imu_sample_t sensor_data;
   fall_event_t fall_event;
   ESP_LOGI(TAG, "Fall Detection Task started.");
 
@@ -104,7 +104,7 @@ static void fall_detection_coordinator_task(void *param) {
         ESP_LOGW(TAG, "Fall pattern confirmed. Notifying Dispatcher.");
 
         fall_event.timestamp_us = esp_timer_get_time();
-        xQueueSend(g_fall_alert_queue, &fall_event, 0);
+        xQueueSend(s_fall_alert_queue, &fall_event, 0);
 
         /* Reset state to normal to prepare for next monitoring cycle */
         s_fall_state = FALL_LOGIC_STATE_NORMAL;
@@ -117,15 +117,15 @@ static void fall_detection_coordinator_task(void *param) {
 // -----------------------------------------------------------------------------
 // MQTT STATUS TASK: Periodic Heartbeat / Telemetry
 // -----------------------------------------------------------------------------
-static void mqtt_status_publisher_task(void *param) {
+static void mqtt_status_task(void *arg) {
   ESP_LOGI(TAG, "MQTT Telemetry Task started.");
   while (1) {
     vTaskDelay(pdMS_TO_TICKS(CONFIG_MQTT_STATUS_PUBLISH_MS));
 
-    char *json_payload = json_payload_create_status();
-    if (json_payload) {
-      cloud_mqtt_publish_status(json_payload);
-      free(json_payload); /* Free memory allocated by cJSON wrapper */
+    char *status_json = json_payload_create_status();
+    if (status_json) {
+      cloud_mqtt_publish_status(status_json);
+      free(status_json); /* Free memory allocated by cJSON wrapper */
     }
   }
 }
@@ -146,9 +146,9 @@ static esp_err_t init_components(void) {
   ESP_ERROR_CHECK(ret);
 
   /* 2. Core Communication Queues */
-  g_fall_alert_queue =
+  s_fall_alert_queue =
       xQueueCreate(FALL_ALERT_QUEUE_SIZE, sizeof(fall_event_t));
-  if (!g_fall_alert_queue)
+  if (!s_fall_alert_queue)
     return ESP_ERR_NO_MEM;
 
   /* 3. Connectivity and Managers */
@@ -178,14 +178,14 @@ void app_start_application(void) {
   ESP_LOGI(TAG, "Spawning Application Tasks...");
 
   /* Dispatcher Task: Higher priority to ensure immediate alarm trigger */
-  xTaskCreate(alert_dispatcher_task, "AlertDisp", 4096, NULL,
+  xTaskCreate(alert_dispatch_task, "alert_dispatch", 4096, NULL,
               CONFIG_FALL_LOGIC_TASK_PRIORITY + 1, NULL);
 
   /* Detection Task: Standard monitoring priority */
-  xTaskCreate(fall_detection_coordinator_task, "FallDet", 4096, NULL,
+  xTaskCreate(fall_detect_task, "fall_detect", 4096, NULL,
               CONFIG_FALL_LOGIC_TASK_PRIORITY, NULL);
 
   /* Telemetry Task: Lower priority for background status updates */
-  xTaskCreate(mqtt_status_publisher_task, "MqttPub", 4096, NULL,
+  xTaskCreate(mqtt_status_task, "mqtt_status", 4096, NULL,
               CONFIG_MQTT_STATUS_TASK_PRIORITY, NULL);
 }

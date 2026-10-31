@@ -5,8 +5,8 @@
  * This component provides a set of functions to access and modify the central
  * device state in a thread-safe manner using a FreeRTOS mutex.
  */
-#ifndef _DEVICE_STATE_H_
-#define _DEVICE_STATE_H_
+#ifndef DEVICE_STATE_H
+#define DEVICE_STATE_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -68,11 +68,11 @@ bool device_state_is_fall_detected(void);
  *
  * This function is thread-safe and copies the GPS data to the provided
  * structure.
- * @param[out] data A pointer to the gps_data_t structure to store the data.
+ * @param[out] data A pointer to the gps_location_t structure to store the data.
  * @return esp_err_t Returns ESP_OK on success, ESP_ERR_INVALID_ARG if data is
  * NULL, or ESP_FAIL if mutex acquisition fails.
  */
-esp_err_t device_state_get_gps(gps_data_t *data);
+esp_err_t device_state_get_gps(gps_location_t *data);
 
 /**
  * @brief Gets the current WiFi connection status.
@@ -107,11 +107,11 @@ esp_err_t device_state_set_fall_detected(bool status);
  * @brief Sets the GPS data.
  *
  * This function is thread-safe and updates the internal GPS data.
- * @param data A pointer to the gps_data_t structure containing the new data.
+ * @param data A pointer to the gps_location_t structure containing the new data.
  * @return esp_err_t Returns ESP_OK on success, ESP_ERR_INVALID_ARG if data is
  * NULL, or ESP_FAIL if mutex acquisition fails.
  */
-esp_err_t device_state_set_gps(const gps_data_t *data);
+esp_err_t device_state_set_gps(const gps_location_t *data);
 
 /**
  * @brief Sets the WiFi connection status.
@@ -178,4 +178,4 @@ esp_err_t device_state_get_phone_number(char *buffer, size_t buffer_size);
 }
 #endif
 
-#endif // _DEVICE_STATE_H_
+#endif // DEVICE_STATE_H

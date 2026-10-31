@@ -24,7 +24,7 @@ static TaskHandle_t s_event_handler_task_handle = NULL;
 /**
  * @brief The main event handling task that processes events from the queue.
  */
-static void event_bus_task(void *param) {
+static void event_bus_task(void *arg) {
   event_bus_event_t event;
   ESP_LOGI(TAG, "Event handler task started");
 
@@ -66,7 +66,7 @@ esp_err_t event_bus_init(void) {
     return ESP_FAIL;
   }
 
-  BaseType_t result = xTaskCreate(event_bus_task, "event_bus_task",
+  BaseType_t result = xTaskCreate(event_bus_task, "event_bus",
                                   CONFIG_EVENT_BUS_TASK_STACK_SIZE, NULL,
                                   CONFIG_EVENT_BUS_TASK_PRIORITY,
                                   &s_event_handler_task_handle);

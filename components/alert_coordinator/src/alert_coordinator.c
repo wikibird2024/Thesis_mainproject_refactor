@@ -15,12 +15,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *TAG = "ALERT_COORD";
+static const char *TAG = "ALERT_COORDINATOR";
 
 /**
  * @brief Gửi alert đa kênh (SMS + MQTT)
  */
-static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
+static alert_result_t send_alert_messages(const gps_location_t *gps_data) {
   ESP_LOGI(TAG, "-> [CHK] START send_alert_messages.");
   alert_result_t result = ALERT_RESULT_NONE;
 
@@ -30,7 +30,7 @@ static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
     result |= ALERT_RESULT_GPS_FAIL;
   }
 
-  char phone_number[MAX_PHONE_NUMBER_LEN] = {0};
+  char phone_number[DEVICE_STATE_PHONE_MAX_LEN] = {0};
   if (device_state_get_phone_number(phone_number, sizeof(phone_number)) ==
           ESP_OK &&
       strlen(phone_number) > 0) {
@@ -70,18 +70,18 @@ static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
   // Sử dụng phiên bản void() để tránh lỗi biên dịch,
   // *giả định json_payload.c sẽ tự lấy GPS data nếu cần.*
   ESP_LOGD(TAG, "[CHK] Attempting to create JSON payload.");
-  char *json_payload = json_payload_create_alert();
+  char *alert_json = json_payload_create_alert();
 
-  if (!json_payload) {
+  if (!alert_json) {
     ESP_LOGE(TAG, "Failed to create JSON payload (Low Memory?).");
     return result;
   }
 
   // Checkpoint: Ngay trước khi gọi hàm blocking/queuing
   ESP_LOGD(TAG, "[CHK] Attempting to publish MQTT alert.");
-  esp_err_t mqtt_ret = cloud_mqtt_publish_alert(json_payload);
+  esp_err_t mqtt_ret = cloud_mqtt_publish_alert(alert_json);
 
-  free(json_payload); // Giải phóng bộ nhớ
+  free(alert_json); // Giải phóng bộ nhớ
 
   if (mqtt_ret == ESP_OK) {
     result |= ALERT_RESULT_SUCCESS;
@@ -98,7 +98,7 @@ static alert_result_t send_alert_messages(const gps_data_t *gps_data) {
 /**
  * @brief Trigger alert (có thể gọi từ worker task để không block main task)
  */
-esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data) {
+esp_err_t alert_coordinator_trigger_fall_alert(const gps_location_t *gps_data) {
   ESP_LOGI(TAG, "-> [CHK] START alert_coordinator_trigger_fall_alert.");
 #ifdef CONFIG_DEBUG_ALERT_HEAP
   ESP_LOGD(TAG, "Trigger alert. HEAP before: %d bytes",

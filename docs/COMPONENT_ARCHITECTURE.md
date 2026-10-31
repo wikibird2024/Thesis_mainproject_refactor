@@ -58,7 +58,7 @@ NORMAL
 **Public API:**
 ```c
 esp_err_t fall_logic_init(void);
-fall_logic_state_t fall_logic_check(sensor_data_t *data, fall_logic_state_t current);
+fall_logic_state_t fall_logic_check(imu_sample_t *data, fall_logic_state_t current);
 ```
 
 ---
@@ -80,7 +80,7 @@ typedef struct {
   float gyro_x, gyro_y, gyro_z;     // deg/s
   float temperature;                 // °C
   uint64_t timestamp_us;
-} sensor_data_t;
+} imu_sample_t;
 ```
 
 ---
@@ -103,10 +103,10 @@ AT table (sim4g_at_table.h) ← strings: "AT+CGPS=1", etc.
 
 **Key Functions:**
 ```c
-esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
+esp_err_t sim4g_gps_request_location(sim4g_gps_location_callback_t callback);
   // Async: callback fires when GPS ready
   
-typedef void (*sim4g_gps_data_callback_t)(const gps_data_t *data);
+typedef void (*sim4g_gps_location_callback_t)(const gps_location_t *data);
 ```
 
 **Why async?** GPS takes 5-30s; blocking would freeze the app.
@@ -119,7 +119,7 @@ typedef void (*sim4g_gps_data_callback_t)(const gps_data_t *data);
 
 **Triggers:**
 ```c
-esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);
+esp_err_t alert_coordinator_trigger_fall_alert(const gps_location_t *gps_data);
   // Called when fall confirmed
   // Internally calls: buzzer_activate(), sim4g_send_sms(), mqtt_publish_alert()
 ```
@@ -262,7 +262,7 @@ char *json_payload_create_alert(void);    // Malloc'd JSON
 ```
 Timer (30s)
   ↓
-mqtt_status_publisher_task
+mqtt_status_task
   ↓
 json_payload_create_status()
   ↓
@@ -275,7 +275,7 @@ MQTT broker
 
 ### Fall Detection & Alert
 ```
-fall_detection_coordinator_task (reads sensor every 50ms)
+fall_detect_task (reads sensor every 50ms)
   ↓
 mpu6050_read_data()
   ↓
@@ -285,7 +285,7 @@ fall_logic_check() ← FSM processes accel data
   ↓ YES
 fall_alert_queue ← event posted
   ↓
-alert_dispatcher_task (HIGH PRIORITY)
+alert_dispatch_task (HIGH PRIORITY)
   ↓
 alert_coordinator_trigger_fall_alert()
   ├─→ buzzer_activate() [immediate]

@@ -1,5 +1,5 @@
-#ifndef _EVENT_BUS_H_
-#define _EVENT_BUS_H_
+#ifndef EVENT_BUS_H
+#define EVENT_BUS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -61,4 +61,4 @@ esp_err_t event_bus_send(event_bus_event_t event);
 }
 #endif
 
-#endif // _EVENT_BUS_H_
+#endif // EVENT_BUS_H

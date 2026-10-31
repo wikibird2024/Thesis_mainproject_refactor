@@ -16,7 +16,7 @@ extern "C" {
 /**
  * @brief Callback for SMS result.
  */
-typedef void (*sim4g_network_sms_callback_t)(bool success);
+typedef void (*sim4g_gps_sms_callback_t)(bool success);
 
 /**
  * @brief Initializes the network logic worker task and queue.
@@ -40,7 +40,7 @@ esp_err_t sim4g_network_logic_configure_apn(const char *apn);
  */
 esp_err_t sim4g_network_logic_send_sms(const char *phone_number,
                                        const char *message,
-                                       sim4g_network_sms_callback_t callback);
+                                       sim4g_gps_sms_callback_t callback);
 
 #ifdef __cplusplus
 }

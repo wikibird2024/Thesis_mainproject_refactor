@@ -3,7 +3,8 @@
  * @brief Interface for MPU6050 6-axis accelerometer and gyroscope sensor.
  */
 
-#pragma once
+#ifndef MPU6050_H
+#define MPU6050_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,7 +25,7 @@ extern "C" {
 #define MPU6050_ACCEL_XOUT_H 0x3B ///< Starting register for accel/gyro data
 
 /*
- * ĐÃ XÓA: Định nghĩa struct sensor_data_t
+ * ĐÃ XÓA: Định nghĩa struct imu_sample_t
  *
  * Lý do: Đã di chuyển struct này đến file device_state_types.h.
  * Driver mpu6050.h hiện chỉ cần include device_state_types.h để biết định
@@ -58,8 +59,10 @@ esp_err_t mpu6050_deinit(void);
  * - ESP_ERR_INVALID_ARG if data is NULL
  * - ESP_FAIL on communication error
  */
-esp_err_t mpu6050_read_data(sensor_data_t *data);
+esp_err_t mpu6050_read_data(imu_sample_t *data);
 
 #ifdef __cplusplus
 }
 #endif
+
+#endif // MPU6050_H

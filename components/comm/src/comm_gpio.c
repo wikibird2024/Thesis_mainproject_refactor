@@ -6,7 +6,7 @@
 static const char *TAG = "COMM_GPIO";
 
 // Mảng tĩnh để theo dõi trạng thái khởi tạo của từng chân GPIO
-static bool s_gpio_initialized[GPIO_NUM_MAX] = {false};
+static bool s_is_gpio_initialized[GPIO_NUM_MAX] = {false};
 
 /**
  * @brief Common GPIO configuration function.
@@ -17,7 +17,7 @@ static esp_err_t gpio_config_common(int gpio_pin, gpio_mode_t mode) {
     return ESP_ERR_INVALID_ARG;
   }
 
-  if (s_gpio_initialized[gpio_pin]) {
+  if (s_is_gpio_initialized[gpio_pin]) {
     ESP_LOGW(TAG, "GPIO %d is already initialized.", gpio_pin);
     return ESP_OK;
   }
@@ -36,7 +36,7 @@ static esp_err_t gpio_config_common(int gpio_pin, gpio_mode_t mode) {
     return ret;
   }
 
-  s_gpio_initialized[gpio_pin] = true;
+  s_is_gpio_initialized[gpio_pin] = true;
   ESP_LOGI(TAG, "GPIO %d initialized as mode %d.", gpio_pin, mode);
   return ESP_OK;
 }
@@ -63,11 +63,11 @@ void comm_gpio_deinit(int gpio_pin) {
     return;
   }
 
-  if (!s_gpio_initialized[gpio_pin]) {
+  if (!s_is_gpio_initialized[gpio_pin]) {
     return; // Pin was not initialized, nothing to do.
   }
 
   gpio_reset_pin(gpio_pin);
-  s_gpio_initialized[gpio_pin] = false;
+  s_is_gpio_initialized[gpio_pin] = false;
   ESP_LOGI(TAG, "GPIO %d deinitialized.", gpio_pin);
 }

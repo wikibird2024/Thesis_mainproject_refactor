@@ -29,17 +29,17 @@
 
 static const char *TAG = "LED_INDICATOR";
 
-static TaskHandle_t led_task_handle = NULL;
-static led_mode_t current_mode = LED_MODE_OFF;
+static TaskHandle_t s_led_task_handle = NULL;
+static led_mode_t s_current_mode = LED_MODE_OFF;
 
-static const int led_gpio = CONFIG_LED_INDICATOR_GPIO;
-static const bool led_active_high = CONFIG_LED_INDICATOR_ACTIVE_HIGH;
+static const int s_led_gpio = CONFIG_LED_INDICATOR_GPIO;
+static const bool s_is_active_high = CONFIG_LED_INDICATOR_ACTIVE_HIGH;
 
-static portMUX_TYPE led_mux = portMUX_INITIALIZER_UNLOCKED;
+static portMUX_TYPE s_led_mux = portMUX_INITIALIZER_UNLOCKED;
 
 // Macro to simplify critical sections
-#define LED_ENTER_CRITICAL() portENTER_CRITICAL(&led_mux)
-#define LED_EXIT_CRITICAL() portEXIT_CRITICAL(&led_mux)
+#define LED_ENTER_CRITICAL() portENTER_CRITICAL(&s_led_mux)
+#define LED_EXIT_CRITICAL() portEXIT_CRITICAL(&s_led_mux)
 
 /**
  * @brief Internal: set the LED level using ESP-IDF GPIO driver.
@@ -49,7 +49,7 @@ static portMUX_TYPE led_mux = portMUX_INITIALIZER_UNLOCKED;
  * @param on True to turn the LED on, false to turn it off.
  */
 static inline void led_set(bool on) {
-  gpio_set_level(led_gpio, led_active_high ? on : !on);
+  gpio_set_level(s_led_gpio, s_is_active_high ? on : !on);
 }
 
 /**
@@ -65,7 +65,7 @@ static void led_task(void *arg) {
     led_mode_t mode;
 
     LED_ENTER_CRITICAL();
-    mode = current_mode;
+    mode = s_current_mode;
     LED_EXIT_CRITICAL();
 
     switch (mode) {
@@ -127,13 +127,13 @@ static void led_task(void *arg) {
 
 esp_err_t led_indicator_init(void) {
 #if CONFIG_LED_INDICATOR_ENABLE
-  if (led_task_handle != NULL) {
+  if (s_led_task_handle != NULL) {
     ESP_LOGW(TAG, "LED already initialized.");
     return ESP_OK;
   }
 
   gpio_config_t io_conf = {
-      .pin_bit_mask = (1ULL << led_gpio),
+      .pin_bit_mask = (1ULL << s_led_gpio),
       .mode = GPIO_MODE_OUTPUT,
       .pull_up_en = GPIO_PULLUP_DISABLE,
       .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -148,40 +148,40 @@ esp_err_t led_indicator_init(void) {
   led_set(false);
 
   BaseType_t ret =
-      xTaskCreate(led_task, "led_indicator_task", LED_TASK_STACK_SIZE, NULL,
-                  LED_TASK_PRIORITY, &led_task_handle);
+      xTaskCreate(led_task, "led", LED_TASK_STACK_SIZE, NULL,
+                  LED_TASK_PRIORITY, &s_led_task_handle);
 
   if (ret != pdPASS) {
     ESP_LOGE(TAG, "Failed to create LED task");
     return ESP_FAIL;
   }
 
-  ESP_LOGI(TAG, "LED initialized on GPIO %d, active_%s", led_gpio,
-           led_active_high ? "HIGH" : "LOW");
+  ESP_LOGI(TAG, "LED initialized on GPIO %d, active_%s", s_led_gpio,
+           s_is_active_high ? "HIGH" : "LOW");
 #endif
   return ESP_OK;
 }
 
 esp_err_t led_indicator_set_mode(led_mode_t mode) {
-  if (led_task_handle == NULL)
+  if (s_led_task_handle == NULL)
     return ESP_ERR_INVALID_STATE;
 
   if (mode < LED_MODE_OFF || mode > LED_MODE_BLINK_ALERT)
     return ESP_ERR_INVALID_ARG;
 
   LED_ENTER_CRITICAL();
-  current_mode = mode;
+  s_current_mode = mode;
   LED_EXIT_CRITICAL();
 
   return ESP_OK;
 }
 
 void led_indicator_deinit(void) {
-  if (led_task_handle == NULL)
+  if (s_led_task_handle == NULL)
     return;
 
-  gpio_reset_pin(led_gpio);
-  vTaskDelete(led_task_handle);
-  led_task_handle = NULL;
+  gpio_reset_pin(s_led_gpio);
+  vTaskDelete(s_led_task_handle);
+  s_led_task_handle = NULL;
   ESP_LOGI(TAG, "LED deinitialized");
 }

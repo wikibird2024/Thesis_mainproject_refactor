@@ -13,7 +13,7 @@ static const char *TAG = "COMM_UART";
 // Local state variables for UART driver.
 // Note: This version still assumes a single UART. We'll address multi-UART
 // support later.
-static bool s_uart_initialized = false;
+static bool s_is_uart_initialized = false;
 static uart_port_t s_uart_port = UART_NUM_MAX;
 static QueueHandle_t s_uart_queue;
 static TaskHandle_t s_uart_event_task_handle;
@@ -23,8 +23,8 @@ static TaskHandle_t s_waiting_task_handle = NULL;
 
 static void uart_event_task(void *pvParameters) {
   uart_event_t event;
-  uint8_t *data = (uint8_t *)malloc(512);
-  if (!data) {
+  uint8_t *rx_bytes = (uint8_t *)malloc(512);
+  if (!rx_bytes) {
     ESP_LOGE(TAG, "Failed to allocate memory");
     vTaskDelete(NULL);
   }
@@ -34,19 +34,19 @@ static void uart_event_task(void *pvParameters) {
       if (xSemaphoreTake(s_uart_mutex, portMAX_DELAY) == pdTRUE) {
         switch (event.type) {
         case UART_DATA:
-          int len = uart_read_bytes(s_uart_port, data, event.size, 0);
+          int len = uart_read_bytes(s_uart_port, rx_bytes, event.size, 0);
           if (len > 0) {
             if (s_waiting_task_handle != NULL) {
               if (strlen(s_uart_response_buffer) + len <
                   sizeof(s_uart_response_buffer)) {
-                strncat(s_uart_response_buffer, (char *)data, len);
+                strncat(s_uart_response_buffer, (char *)rx_bytes, len);
                 if (strchr(s_uart_response_buffer, '\n') != NULL) {
                   xTaskNotifyGive(s_waiting_task_handle);
                   s_waiting_task_handle = NULL;
                 }
               }
             } else {
-              ESP_LOGW(TAG, "UART data received but no task is waiting.");
+              ESP_LOGW(TAG, "UART rx_bytes received but no task is waiting.");
             }
           }
           break;
@@ -65,15 +65,15 @@ static void uart_event_task(void *pvParameters) {
       }
     }
   }
-  free(data);
+  free(rx_bytes);
   vTaskDelete(NULL);
 }
 
 esp_err_t comm_uart_init(int uart_num, int tx_pin, int rx_pin, int baud_rate) {
-  if (s_uart_initialized && s_uart_port == uart_num) {
+  if (s_is_uart_initialized && s_uart_port == uart_num) {
     return ESP_OK; // Already initialized for this port
   }
-  if (s_uart_initialized && s_uart_port != uart_num) {
+  if (s_is_uart_initialized && s_uart_port != uart_num) {
     ESP_LOGE(
         TAG,
         "UART already initialized on a different port. Call deinit first.");
@@ -113,20 +113,20 @@ esp_err_t comm_uart_init(int uart_num, int tx_pin, int rx_pin, int baud_rate) {
   if (s_uart_mutex == NULL)
     return ESP_FAIL;
 
-  if (xTaskCreate(uart_event_task, "uart_event_task", 4096, NULL, 12,
+  if (xTaskCreate(uart_event_task, "uart_event", 4096, NULL, 12,
                   &s_uart_event_task_handle) != pdPASS) {
     vSemaphoreDelete(s_uart_mutex);
     return ESP_FAIL;
   }
 
   s_uart_port = uart_num;
-  s_uart_initialized = true;
+  s_is_uart_initialized = true;
   ESP_LOGI(TAG, "UART initialized on port %d", uart_num);
   return ESP_OK;
 }
 
 esp_err_t comm_uart_deinit(int uart_num) {
-  if (!s_uart_initialized || s_uart_port != uart_num) {
+  if (!s_is_uart_initialized || s_uart_port != uart_num) {
     return ESP_OK;
   }
 
@@ -138,7 +138,7 @@ esp_err_t comm_uart_deinit(int uart_num) {
   }
   esp_err_t ret = uart_driver_delete(uart_num);
   if (ret == ESP_OK) {
-    s_uart_initialized = false;
+    s_is_uart_initialized = false;
     s_uart_port = UART_NUM_MAX;
   }
   ESP_LOGI(TAG, "UART deinitialized on port %d", uart_num);
@@ -148,7 +148,7 @@ esp_err_t comm_uart_deinit(int uart_num) {
 comm_result_t comm_uart_send_command(int uart_num, const char *command,
                                      char *response_buf, size_t buf_size,
                                      int timeout_ms) {
-  if (!s_uart_initialized || s_uart_port != uart_num) {
+  if (!s_is_uart_initialized || s_uart_port != uart_num) {
     return COMM_NOT_INITIALIZED;
   }
   if (command == NULL || response_buf == NULL || buf_size == 0) {

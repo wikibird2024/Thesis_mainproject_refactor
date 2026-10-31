@@ -106,13 +106,13 @@ bool device_state_is_fall_detected(void) {
   return status;
 }
 
-esp_err_t device_state_get_gps(gps_data_t *data) {
+esp_err_t device_state_get_gps(gps_location_t *data) {
   if (data == NULL) {
     return ESP_ERR_INVALID_ARG;
   }
   esp_err_t ret = ESP_FAIL;
   if (xSemaphoreTake(s_data_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
-    memcpy(data, &s_device_state.gps_data, sizeof(gps_data_t));
+    memcpy(data, &s_device_state.gps_data, sizeof(gps_location_t));
     xSemaphoreGive(s_data_mutex);
     ret = ESP_OK;
   } else {
@@ -184,12 +184,12 @@ esp_err_t device_state_set_fall_detected(bool state) {
                                    sizeof(bool));
 }
 
-esp_err_t device_state_set_gps(const gps_data_t *data) {
+esp_err_t device_state_set_gps(const gps_location_t *data) {
   if (data == NULL) {
     return ESP_ERR_INVALID_ARG;
   }
   return device_state_update_field(&s_device_state.gps_data, data,
-                                   sizeof(gps_data_t));
+                                   sizeof(gps_location_t));
 }
 
 esp_err_t device_state_set_wifi_connected(bool connected) {

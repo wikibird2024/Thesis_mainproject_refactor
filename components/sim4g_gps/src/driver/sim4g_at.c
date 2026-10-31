@@ -18,7 +18,7 @@
 // -----------------------------------------------------------------------------
 // Global Variables & Configuration
 // -----------------------------------------------------------------------------
-static const char *TAG = "SIM4G_AT_DRIVER";
+static const char *TAG = "SIM4G_AT";
 
 #define SIM4G_UART_PORT_NUM CONFIG_SIM4G_GPS_UART_PORT
 #define SIM4G_UART_TX_PIN CONFIG_SIM4G_GPS_UART_TX_PIN
@@ -26,14 +26,14 @@ static const char *TAG = "SIM4G_AT_DRIVER";
 #define SIM4G_UART_BAUD_RATE CONFIG_SIM4G_GPS_BAUD_RATE
 
 /* Mutex quản lý truy cập UART an toàn giữa các Task */
-SemaphoreHandle_t s_at_port_mutex = NULL;
+SemaphoreHandle_t g_sim4g_at_mutex = NULL;
 
 // -----------------------------------------------------------------------------
 // Khởi tạo và Giải phóng Driver
 // -----------------------------------------------------------------------------
 
 esp_err_t sim4g_at_init(void) {
-  if (s_at_port_mutex != NULL) {
+  if (g_sim4g_at_mutex != NULL) {
     return ESP_OK; // Tranh khoi tai nhieu lan
   }
 
@@ -46,8 +46,8 @@ esp_err_t sim4g_at_init(void) {
   }
 
   // 2. Tạo Mutex
-  s_at_port_mutex = xSemaphoreCreateMutex();
-  if (s_at_port_mutex == NULL) {
+  g_sim4g_at_mutex = xSemaphoreCreateMutex();
+  if (g_sim4g_at_mutex == NULL) {
     ESP_LOGE(TAG, "Failed to create Mutex");
     comm_uart_deinit(SIM4G_UART_PORT_NUM);
     return ESP_FAIL;
@@ -60,9 +60,9 @@ esp_err_t sim4g_at_init(void) {
 esp_err_t sim4g_at_deinit(void) {
   esp_err_t err_uart = comm_uart_deinit(SIM4G_UART_PORT_NUM);
 
-  if (s_at_port_mutex != NULL) {
-    vSemaphoreDelete(s_at_port_mutex);
-    s_at_port_mutex = NULL;
+  if (g_sim4g_at_mutex != NULL) {
+    vSemaphoreDelete(g_sim4g_at_mutex);
+    g_sim4g_at_mutex = NULL;
   }
 
   return err_uart;
@@ -75,13 +75,13 @@ esp_err_t sim4g_at_deinit(void) {
 esp_err_t sim4g_at_send_and_wait(const char *command, char *response_buffer,
                                  size_t buffer_size, uint32_t timeout_ms) {
 
-  if (s_at_port_mutex == NULL)
+  if (g_sim4g_at_mutex == NULL)
     return ESP_ERR_INVALID_STATE;
 
   const TickType_t mutex_timeout_ticks = pdMS_TO_TICKS(timeout_ms + 500);
 
   // 1. LẤY MUTEX
-  if (xSemaphoreTake(s_at_port_mutex, mutex_timeout_ticks) != pdTRUE) {
+  if (xSemaphoreTake(g_sim4g_at_mutex, mutex_timeout_ticks) != pdTRUE) {
     ESP_LOGE(TAG, "Mutex timeout for cmd: %s", command);
     return ESP_ERR_TIMEOUT;
   }
@@ -91,7 +91,7 @@ esp_err_t sim4g_at_send_and_wait(const char *command, char *response_buffer,
       SIM4G_UART_PORT_NUM, command, response_buffer, buffer_size, timeout_ms);
 
   // 3. GIẢI PHÓNG MUTEX
-  xSemaphoreGive(s_at_port_mutex);
+  xSemaphoreGive(g_sim4g_at_mutex);
 
   // 4. Mapping kết quả
   switch (result) {

@@ -6,7 +6,8 @@
  * Declares functions to initialize the system and start application tasks.
  */
 
-#pragma once
+#ifndef APP_MAIN_H
+#define APP_MAIN_H
 
 #include "esp_err.h"
 
@@ -40,3 +41,5 @@ void app_start_application(void);
 #ifdef __cplusplus
 }
 #endif
+
+#endif // APP_MAIN_H

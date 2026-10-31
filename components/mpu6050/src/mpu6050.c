@@ -69,7 +69,7 @@ esp_err_t mpu6050_deinit(void) {
 /**
  * @brief Read scaled accelerometer and gyroscope values.
  */
-esp_err_t mpu6050_read_data(sensor_data_t *data) {
+esp_err_t mpu6050_read_data(imu_sample_t *data) {
   if (data == NULL) {
     ESP_LOGE(TAG, "Null pointer passed to mpu6050_read_data");
     return ESP_ERR_INVALID_ARG;

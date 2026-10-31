@@ -11,12 +11,12 @@
 
 static const char *TAG = "FALL_LOGIC";
 
-static float get_total_accel_magnitude(const sensor_data_t *data) {
+static float get_total_accel_magnitude(const imu_sample_t *data) {
   return sqrtf(data->accel_x * data->accel_x + data->accel_y * data->accel_y +
                data->accel_z * data->accel_z);
 }
 
-fall_logic_state_t fall_logic_check(const sensor_data_t *data,
+fall_logic_state_t fall_logic_check(const imu_sample_t *data,
                                     fall_logic_state_t current_state) {
   if (data == NULL) {
     ESP_LOGE(TAG, "Null sensor data pointer");

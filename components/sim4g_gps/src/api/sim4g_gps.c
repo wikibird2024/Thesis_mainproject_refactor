@@ -10,10 +10,10 @@
 #include "sim4g_network_logic.h"
 #include <string.h>
 
-static const char *TAG = "SIM4G_GPS_API";
+static const char *TAG = "SIM4G_GPS";
 
 // State flag: Ensures component is initialized only once
-static bool sim4g_is_initialized = false;
+static bool s_is_initialized = false;
 
 // Forward declaration for cleanup logic
 esp_err_t sim4g_gps_deinit(void);
@@ -23,7 +23,7 @@ esp_err_t sim4g_gps_deinit(void);
 // -----------------------------------------------------------------------------
 esp_err_t sim4g_gps_init(void) {
   // Check state: Prevent re-initialization
-  if (sim4g_is_initialized) {
+  if (s_is_initialized) {
     ESP_LOGW(TAG, "Component is already initialized.");
     return ESP_OK;
   }
@@ -63,7 +63,7 @@ esp_err_t sim4g_gps_init(void) {
     return err;
   }
 
-  sim4g_is_initialized = true; // Set state flag to TRUE upon success
+  s_is_initialized = true; // Set state flag to TRUE upon success
   ESP_LOGI(TAG, "SIM4G GPS component initialized successfully.");
   return ESP_OK;
 }
@@ -72,7 +72,7 @@ esp_err_t sim4g_gps_init(void) {
 // De-initialization
 // -----------------------------------------------------------------------------
 esp_err_t sim4g_gps_deinit(void) {
-  if (!sim4g_is_initialized) {
+  if (!s_is_initialized) {
     ESP_LOGI(TAG, "Component is not initialized or already deinitialized.");
     return ESP_OK;
   }
@@ -89,7 +89,7 @@ esp_err_t sim4g_gps_deinit(void) {
   // 3. AT Driver
   sim4g_at_deinit();
 
-  sim4g_is_initialized = false; // Reset state flag
+  s_is_initialized = false; // Reset state flag
   ESP_LOGI(TAG, "SIM4G GPS component deinitialized successfully.");
   return ESP_OK;
 }
@@ -97,8 +97,8 @@ esp_err_t sim4g_gps_deinit(void) {
 // -----------------------------------------------------------------------------
 // GPS API
 // -----------------------------------------------------------------------------
-esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback) {
-  if (!sim4g_is_initialized) {
+esp_err_t sim4g_gps_request_location(sim4g_gps_location_callback_t callback) {
+  if (!s_is_initialized) {
     ESP_LOGE(TAG, "Component not initialized. Cannot request location.");
     return ESP_ERR_INVALID_STATE;
   }
@@ -122,9 +122,9 @@ esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback) {
 // SMS API
 // -----------------------------------------------------------------------------
 esp_err_t sim4g_gps_send_sms(const char *phone_number, const char *message,
-                             sim4g_network_sms_callback_t callback) {
+                             sim4g_gps_sms_callback_t callback) {
 
-  if (!sim4g_is_initialized) {
+  if (!s_is_initialized) {
     ESP_LOGE(TAG, "Component not initialized. Cannot send SMS.");
     return ESP_ERR_INVALID_STATE;
   }

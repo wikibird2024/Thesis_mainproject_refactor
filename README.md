@@ -154,15 +154,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed build instructions and devel
 ## Data Flow: Fall Event
 
 ```
-1. fall_detection_coordinator_task (every 50ms)
+1. fall_detect_task (every 50ms)
    ↓
 2. mpu6050_read_data() → accelerometer raw data
    ↓
 3. fall_logic_check() → FSM processes (NORMAL → FALLING → CONFIRMED)
    ↓
-4. [If CONFIRMED] post to g_fall_alert_queue
+4. [If CONFIRMED] post to s_fall_alert_queue
    ↓
-5. alert_dispatcher_task (HIGH priority, blocks on queue)
+5. alert_dispatch_task (HIGH priority, blocks on queue)
    ↓
 6. buzzer_activate() + led_indicator_set_mode(BLINK_ALERT) [instant]
    ↓

@@ -19,8 +19,6 @@
 #include "freertos/task.h"
 #include <inttypes.h> // <== Đã thêm để dùng PRIu32
 
-#define INFO(...) DEBUGS_LOGI(__VA_ARGS__)
-#define ERROR(...) DEBUGS_LOGE(__VA_ARGS__)
 
 #if CONFIG_DEBUGS_ENABLE_PERIODIC_LOG
 
@@ -35,12 +33,12 @@ static void debugs_periodic_task(void *arg) {
   s_debugs_task_running = true;
 
   while (s_debugs_task_running) {
-    INFO("System running normally. Free heap: %" PRIu32 " bytes",
+    DEBUGS_LOGI("System running normally. Free heap: %" PRIu32 " bytes",
          esp_get_free_heap_size()); // <== Đã sửa %d -> %" PRIu32 "
     vTaskDelay(pdMS_TO_TICKS(CONFIG_DEBUGS_LOG_INTERVAL_MS));
   }
 
-  INFO("Periodic logging task exited.");
+  DEBUGS_LOGI("Periodic logging task exited.");
   s_debugs_task_handle = NULL; // Clear handle after clean exit
   vTaskDelete(NULL);
 }
@@ -49,7 +47,7 @@ static void debugs_periodic_task(void *arg) {
 void debugs_init(void) {
 #if CONFIG_DEBUGS_ENABLE_LOG
   esp_log_level_set(DEBUGS_TAG, ESP_LOG_INFO);
-  INFO("Debug system initialized.");
+  DEBUGS_LOGI("Debug system initialized.");
 #endif
 
 #if CONFIG_DEBUGS_ENABLE_PERIODIC_LOG
@@ -65,15 +63,15 @@ void debugs_set_periodic_log(bool enable) {
         NULL, CONFIG_DEBUGS_TASK_PRIORITY, &s_debugs_task_handle);
 
     if (result == pdPASS) {
-      INFO("Periodic logging enabled.");
+      DEBUGS_LOGI("Periodic logging enabled.");
     } else {
-      ERROR("Failed to create periodic logging task.");
+      DEBUGS_LOGE("Failed to create periodic logging task.");
       s_debugs_task_handle = NULL;
     }
 
   } else if (!enable && s_debugs_task_handle != NULL) {
     s_debugs_task_running = false;
-    INFO("Disabling periodic logging...");
+    DEBUGS_LOGI("Disabling periodic logging...");
     // Let the task exit and nullify its handle
   }
 #else

@@ -16,7 +16,7 @@
 static const char *TAG = "SIM4G_GPS_LOGIC";
 
 typedef struct {
-  sim4g_gps_data_callback_t callback;
+  sim4g_gps_location_callback_t callback;
 } gps_request_t;
 
 // Biến static quản lý tài nguyên
@@ -35,7 +35,7 @@ static void gps_logic_task(void *pvParameters);
  * @brief Phân tích phản hồi từ module SIM (+QGPSLOC)
  */
 static bool parse_gps_info_response(const char *response,
-                                    gps_data_t *gps_data) {
+                                    gps_location_t *gps_data) {
   char *gps_start = strstr(response, "+QGPSLOC:");
   if (!gps_start)
     return false;
@@ -78,7 +78,7 @@ esp_err_t sim4g_gps_logic_init(void) {
     return ESP_FAIL;
   }
 
-  if (xTaskCreate(gps_logic_task, "gps_logic_task", 4096, NULL, 5,
+  if (xTaskCreate(gps_logic_task, "gps_logic", 4096, NULL, 5,
                   &s_gps_task_handle) != pdPASS) {
     ESP_LOGE(TAG, "Failed to create task");
     vQueueDelete(s_gps_request_queue);
@@ -111,7 +111,7 @@ esp_err_t sim4g_gps_logic_deinit(void) {
 /**
  * @brief API gửi yêu cầu lấy tọa độ vào Queue
  */
-esp_err_t sim4g_gps_logic_request_location(sim4g_gps_data_callback_t callback) {
+esp_err_t sim4g_gps_logic_request_location(sim4g_gps_location_callback_t callback) {
   if (s_gps_request_queue == NULL)
     return ESP_ERR_INVALID_STATE;
 
@@ -134,17 +134,17 @@ static void gps_logic_task(void *pvParameters) {
     if (xQueueReceive(s_gps_request_queue, &request, portMAX_DELAY) == pdTRUE) {
       ESP_LOGI(TAG, "Processing GPS request...");
 
-      gps_data_t gps_result = {0};
+      gps_location_t gps_result = {0};
       bool fix_obtained = false;
 
       // 1. Bật GPS
-      sim4g_at_send_by_id(SIM4G_AT_CMD_GPS_ENABLE_ID, response,
+      sim4g_at_send_by_id(SIM4G_AT_CMD_GPS_ENABLE, response,
                           sizeof(response), GPS_ENABLE_TIMEOUT_MS);
 
       // 2. Vòng lặp lấy tọa độ (Retry loop)
       for (int i = 0; i < GPS_FIX_RETRY_COUNT; ++i) {
         esp_err_t err =
-            sim4g_at_send_by_id(SIM4G_AT_CMD_GPS_LOCATION_ID, response,
+            sim4g_at_send_by_id(SIM4G_AT_CMD_GPS_LOCATION, response,
                                 sizeof(response), GPS_LOCATION_TIMEOUT_MS);
 
         if (err == ESP_OK && parse_gps_info_response(response, &gps_result)) {
@@ -165,7 +165,7 @@ static void gps_logic_task(void *pvParameters) {
       }
 
       // 3. Tắt GPS để tiết kiệm năng lượng
-      sim4g_at_send_by_id(SIM4G_AT_CMD_GPS_DISABLE_ID, response,
+      sim4g_at_send_by_id(SIM4G_AT_CMD_GPS_DISABLE, response,
                           sizeof(response), GPS_ENABLE_TIMEOUT_MS);
 
       // 4. Trả kết quả về Callback

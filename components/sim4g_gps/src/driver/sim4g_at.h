@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 // Thêm khai báo extern cho Mutex
-extern SemaphoreHandle_t s_at_port_mutex;
+extern SemaphoreHandle_t g_sim4g_at_mutex;
 
 /**
  * @brief Khởi tạo AT driver (UART và Mutex).

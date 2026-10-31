@@ -12,12 +12,12 @@
 #define BUZZER_FREQ_HZ CONFIG_BUZZER_FREQ
 // ĐÃ XÓA: #define BUZZER_ALERT_DURATION_MS CONFIG_BUZZER_ALERT_DURATION_MS
 
-static const char *TAG = "buzzer";
-static bool buzzer_initialized = false;
+static const char *TAG = "BUZZER";
+static bool s_is_initialized = false;
 static ledc_channel_t s_buzzer_pwm_channel;
 
 esp_err_t buzzer_init(void) {
-  if (buzzer_initialized) {
+  if (s_is_initialized) {
     ESP_LOGW(TAG, "Buzzer already initialized.");
     return ESP_OK;
   }
@@ -30,7 +30,7 @@ esp_err_t buzzer_init(void) {
     return ret;
   }
 
-  buzzer_initialized = true;
+  s_is_initialized = true;
   ESP_LOGI(TAG, "Buzzer initialized on GPIO %d with freq %d Hz", BUZZER_GPIO,
            BUZZER_FREQ_HZ);
   return ESP_OK;
@@ -38,7 +38,7 @@ esp_err_t buzzer_init(void) {
 
 // HÀM MỚI: Sử dụng giá trị Kconfig để gọi buzzer_beep()
 esp_err_t buzzer_activate(void) {
-  if (!buzzer_initialized) {
+  if (!s_is_initialized) {
     ESP_LOGE(TAG, "Buzzer is not initialized.");
     return ESP_ERR_INVALID_STATE;
   }
@@ -48,7 +48,7 @@ esp_err_t buzzer_activate(void) {
 }
 
 esp_err_t buzzer_beep(uint32_t duration_ms) {
-  if (!buzzer_initialized) {
+  if (!s_is_initialized) {
     ESP_LOGE(TAG, "Buzzer is not initialized.");
     return ESP_ERR_INVALID_STATE;
   }
@@ -65,7 +65,7 @@ esp_err_t buzzer_beep(uint32_t duration_ms) {
 }
 
 esp_err_t buzzer_stop(void) {
-  if (!buzzer_initialized) {
+  if (!s_is_initialized) {
     return ESP_ERR_INVALID_STATE;
   }
   // Tắt buzzer bằng cách đặt chu kỳ nhiệm vụ về 0
@@ -79,7 +79,7 @@ esp_err_t buzzer_stop(void) {
 }
 
 esp_err_t buzzer_deinit(void) {
-  if (!buzzer_initialized) {
+  if (!s_is_initialized) {
     ESP_LOGW(TAG, "Buzzer is not initialized");
     return ESP_OK;
   }
@@ -89,7 +89,7 @@ esp_err_t buzzer_deinit(void) {
     ESP_LOGE(TAG, "Failed to de-initialize buzzer: %s", esp_err_to_name(ret));
     return ret;
   }
-  buzzer_initialized = false;
+  s_is_initialized = false;
   ESP_LOGI(TAG, "Buzzer de-initialized successfully");
   return ESP_OK;
 }

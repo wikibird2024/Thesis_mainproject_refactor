@@ -14,11 +14,11 @@ typedef struct {
   int gpio_num;
   ledc_channel_t channel;
   bool initialized;
-} pwm_channel_info_t;
+} pwm_channel_t;
 
 // Mảng để theo dõi trạng thái của các kênh PWM
 // Giả sử sử dụng 8 kênh (từ 0 đến 7)
-static pwm_channel_info_t s_pwm_channels[LEDC_CHANNEL_MAX];
+static pwm_channel_t s_pwm_channels[LEDC_CHANNEL_MAX];
 static int s_next_available_channel = 0;
 
 esp_err_t comm_pwm_init(int pin, int freq, ledc_channel_t *channel_out) {

@@ -26,22 +26,22 @@ void comm_i2c_deinit(i2c_port_t i2c_port_num);
  * @param i2c_port_num The I2C port number.
  * @param device_addr The 7-bit I2C slave address.
  * @param reg_addr The register address to write to.
- * @param data The byte data to write.
+ * @param byte The byte to write.
  * @return ESP_OK on success.
  */
 esp_err_t comm_i2c_write_byte(i2c_port_t i2c_port_num, uint8_t device_addr,
-                              uint8_t reg_addr, uint8_t data);
+                              uint8_t reg_addr, uint8_t byte);
 
 /**
  * @brief Reads multiple bytes from an I2C device.
  * @param i2c_port_num The I2C port number.
  * @param device_addr The 7-bit I2C slave address.
  * @param reg_addr The register address to start reading from.
- * @param data Pointer to the buffer to store read data.
+ * @param buffer Pointer to the buffer to store read data.
  * @param len The number of bytes to read.
  * @return ESP_OK on success.
  */
 esp_err_t comm_i2c_read(i2c_port_t i2c_port_num, uint8_t device_addr,
-                        uint8_t reg_addr, uint8_t *data, size_t len);
+                        uint8_t reg_addr, uint8_t *buffer, size_t len);
 
 #endif // COMM_I2C_H

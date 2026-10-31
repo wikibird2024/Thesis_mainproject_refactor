@@ -4,7 +4,8 @@
  * @brief LED Indicator API
  */
 
-#pragma once
+#ifndef LED_INDICATOR_H
+#define LED_INDICATOR_H
 
 #include "esp_err.h"
 #include <stdbool.h>
@@ -47,3 +48,5 @@ void led_indicator_deinit(void);
 #ifdef __cplusplus
 }
 #endif
+
+#endif // LED_INDICATOR_H

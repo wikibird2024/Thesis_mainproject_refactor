@@ -14,7 +14,7 @@ extern "C" {
  * @brief Maximum length for the alert phone number string (e.g.,
  * +849xxxxxxxx\0).
  */
-#define MAX_PHONE_NUMBER_LEN 16
+#define DEVICE_STATE_PHONE_MAX_LEN 16
 
 /**
  * @brief Data structure for GPS data.
@@ -27,7 +27,7 @@ typedef struct {
   float longitude;
   char timestamp[24];
   bool has_gps_fix;
-} gps_data_t;
+} gps_location_t;
 
 /**
  * @brief Data structure for 6-axis accelerometer and gyroscope sensor data.
@@ -44,7 +44,7 @@ typedef struct {
   float gyro_x;  ///< Rotation rate around X-axis (deg/s)
   float gyro_y;  ///< Rotation rate around Y-axis (deg/s)
   float gyro_z;  ///< Rotation rate around Z-axis (deg/s)
-} sensor_data_t;
+} imu_sample_t;
 
 /**
  * @brief Data structure containing all device state.
@@ -66,14 +66,14 @@ typedef struct {
   bool sim_registered;
 
   // GPS Data
-  gps_data_t gps_data;
+  gps_location_t gps_data;
 
   // Alert Configuration
   /**
    * @brief The phone number used for sending emergency SMS alerts.
    * Managed by device_state.
    */
-  char alert_phone_number[MAX_PHONE_NUMBER_LEN]; ///< Emergency alert phone
+  char alert_phone_number[DEVICE_STATE_PHONE_MAX_LEN]; ///< Emergency alert phone
                                                  ///< number
 
   // Add other data fields as needed

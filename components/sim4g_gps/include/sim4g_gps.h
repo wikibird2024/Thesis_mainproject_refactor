@@ -15,13 +15,13 @@ extern "C" {
  * @brief Callback function to return GPS data.
  * @param gps_data A pointer to the received GPS data.
  */
-typedef void (*sim4g_gps_data_callback_t)(const gps_data_t *gps_data);
+typedef void (*sim4g_gps_location_callback_t)(const gps_location_t *gps_data);
 
 /**
  * @brief Callback function to signal SMS sending result.
  * @param success True if the SMS was sent successfully, false otherwise.
  */
-typedef void (*sim4g_network_sms_callback_t)(bool success);
+typedef void (*sim4g_gps_sms_callback_t)(bool success);
 
 // -----------------------------------------------------------------------------
 // Public API
@@ -38,7 +38,7 @@ esp_err_t sim4g_gps_init(void);
  * @param callback The function to be called with the GPS data.
  * @return ESP_OK if the request is successfully queued.
  */
-esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
+esp_err_t sim4g_gps_request_location(sim4g_gps_location_callback_t callback);
 
 /**
  * @brief Sends an SMS message to a specified phone number asynchronously.
@@ -50,7 +50,7 @@ esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
  * @return ESP_OK if the request is successfully queued.
  */
 esp_err_t sim4g_gps_send_sms(const char *phone_number, const char *message,
-                             sim4g_network_sms_callback_t callback);
+                             sim4g_gps_sms_callback_t callback);
 
 // HÀM sim4g_gps_set_phone_number()
 

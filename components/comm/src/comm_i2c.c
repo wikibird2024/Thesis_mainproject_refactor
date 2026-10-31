@@ -3,7 +3,7 @@
 #include "esp_log.h"
 
 static const char *TAG = "COMM_I2C";
-static bool s_i2c_initialized[I2C_NUM_MAX] = {false, false};
+static bool s_is_i2c_initialized[I2C_NUM_MAX] = {false, false};
 
 // ──────────────────────────────────────────────────────────────────────────
 // Initialization and De-initialization
@@ -16,7 +16,7 @@ esp_err_t comm_i2c_init(i2c_port_t i2c_port_num, int sda_pin, int scl_pin,
     return ESP_ERR_INVALID_ARG;
   }
 
-  if (s_i2c_initialized[i2c_port_num]) {
+  if (s_is_i2c_initialized[i2c_port_num]) {
     ESP_LOGW(TAG, "I2C on port %d is already initialized.", i2c_port_num);
     return ESP_OK;
   }
@@ -41,17 +41,17 @@ esp_err_t comm_i2c_init(i2c_port_t i2c_port_num, int sda_pin, int scl_pin,
     return ret;
   }
 
-  s_i2c_initialized[i2c_port_num] = true;
+  s_is_i2c_initialized[i2c_port_num] = true;
   ESP_LOGI(TAG, "I2C on port %d initialized successfully.", i2c_port_num);
   return ESP_OK;
 }
 
 void comm_i2c_deinit(i2c_port_t i2c_port_num) {
-  if (i2c_port_num >= I2C_NUM_MAX || !s_i2c_initialized[i2c_port_num]) {
+  if (i2c_port_num >= I2C_NUM_MAX || !s_is_i2c_initialized[i2c_port_num]) {
     return;
   }
   i2c_driver_delete(i2c_port_num);
-  s_i2c_initialized[i2c_port_num] = false;
+  s_is_i2c_initialized[i2c_port_num] = false;
   ESP_LOGI(TAG, "I2C on port %d de-initialized.", i2c_port_num);
 }
 
@@ -60,8 +60,8 @@ void comm_i2c_deinit(i2c_port_t i2c_port_num) {
 // ──────────────────────────────────────────────────────────────────────────
 
 esp_err_t comm_i2c_write_byte(i2c_port_t i2c_port_num, uint8_t device_addr,
-                              uint8_t reg_addr, uint8_t data) {
-  if (i2c_port_num >= I2C_NUM_MAX || !s_i2c_initialized[i2c_port_num]) {
+                              uint8_t reg_addr, uint8_t byte) {
+  if (i2c_port_num >= I2C_NUM_MAX || !s_is_i2c_initialized[i2c_port_num]) {
     return ESP_ERR_INVALID_STATE;
   }
 
@@ -69,7 +69,7 @@ esp_err_t comm_i2c_write_byte(i2c_port_t i2c_port_num, uint8_t device_addr,
   i2c_master_start(cmd);
   i2c_master_write_byte(cmd, (device_addr << 1) | I2C_MASTER_WRITE, true);
   i2c_master_write_byte(cmd, reg_addr, true);
-  i2c_master_write_byte(cmd, data, true);
+  i2c_master_write_byte(cmd, byte, true);
   i2c_master_stop(cmd);
   esp_err_t ret =
       i2c_master_cmd_begin(i2c_port_num, cmd, 1000 / portTICK_PERIOD_MS);
@@ -82,8 +82,8 @@ esp_err_t comm_i2c_write_byte(i2c_port_t i2c_port_num, uint8_t device_addr,
 // ──────────────────────────────────────────────────────────────────────────
 
 esp_err_t comm_i2c_read(i2c_port_t i2c_port_num, uint8_t device_addr,
-                        uint8_t reg_addr, uint8_t *data, size_t len) {
-  if (i2c_port_num >= I2C_NUM_MAX || !s_i2c_initialized[i2c_port_num]) {
+                        uint8_t reg_addr, uint8_t *buffer, size_t len) {
+  if (i2c_port_num >= I2C_NUM_MAX || !s_is_i2c_initialized[i2c_port_num]) {
     return ESP_ERR_INVALID_STATE;
   }
 
@@ -94,9 +94,9 @@ esp_err_t comm_i2c_read(i2c_port_t i2c_port_num, uint8_t device_addr,
   i2c_master_start(cmd);
   i2c_master_write_byte(cmd, (device_addr << 1) | I2C_MASTER_READ, true);
   if (len > 1) {
-    i2c_master_read(cmd, data, len - 1, I2C_MASTER_ACK);
+    i2c_master_read(cmd, buffer, len - 1, I2C_MASTER_ACK);
   }
-  i2c_master_read_byte(cmd, data + len - 1, I2C_MASTER_NACK);
+  i2c_master_read_byte(cmd, buffer + len - 1, I2C_MASTER_NACK);
   i2c_master_stop(cmd);
   esp_err_t ret =
       i2c_master_cmd_begin(i2c_port_num, cmd, 1000 / portTICK_PERIOD_MS);
@@ -107,7 +107,7 @@ esp_err_t comm_i2c_read(i2c_port_t i2c_port_num, uint8_t device_addr,
 // ──────────────────────────────────────────────────────────────────────────
 // Deprecated/Helper Functions (removed from public API)
 // ──────────────────────────────────────────────────────────────────────────
-// esp_err_t comm_i2c_write(uint8_t device_addr, uint8_t reg_addr, uint8_t data)
+// esp_err_t comm_i2c_write(uint8_t device_addr, uint8_t reg_addr, uint8_t byte)
 // {
 //     return comm_i2c_write_byte(CONFIG_COMM_I2C_PORT_NUM, device_addr,
 //     reg_addr, data);

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BUZZER_H
+#define BUZZER_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,3 +44,5 @@ esp_err_t buzzer_deinit(void);
 #ifdef __cplusplus
 }
 #endif
+
+#endif // BUZZER_H

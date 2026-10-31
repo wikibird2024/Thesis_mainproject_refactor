@@ -24,12 +24,12 @@ void device_state_deinit(void);
 esp_err_t device_state_get(device_state_t *state);
 esp_err_t device_state_set(const device_state_t *state);
 bool device_state_is_fall_detected(void);
-esp_err_t device_state_get_gps(gps_data_t *data);
+esp_err_t device_state_get_gps(gps_location_t *data);
 bool device_state_is_wifi_connected(void);
 bool device_state_is_mqtt_connected(void);
 esp_err_t device_state_get_device_id(char *id_buffer, size_t buffer_size);
 esp_err_t device_state_set_fall_detected(bool status);
-esp_err_t device_state_set_gps(const gps_data_t *data);
+esp_err_t device_state_set_gps(const gps_location_t *data);
 esp_err_t device_state_set_wifi_connected(bool connected);
 esp_err_t device_state_set_mqtt_connected(bool connected);
 esp_err_t device_state_set_sim_registered(bool registered);
@@ -60,12 +60,12 @@ esp_err_t wifi_link_deinit(void);
 📁 File: components/sim4g_gps/include/sim4g_gps.h
 --------------------------------------------
 esp_err_t sim4g_gps_init(void);
-esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
+esp_err_t sim4g_gps_request_location(sim4g_gps_location_callback_t callback);
 
 📁 File: components/sim4g_gps/src/logic/sim4g_gps_logic.h
 --------------------------------------------
 esp_err_t sim4g_gps_logic_init(void);
-esp_err_t sim4g_gps_logic_request_location(sim4g_gps_data_callback_t callback);
+esp_err_t sim4g_gps_logic_request_location(sim4g_gps_location_callback_t callback);
 
 📁 File: components/sim4g_gps/src/logic/sim4g_network_logic.h
 --------------------------------------------
@@ -84,7 +84,7 @@ esp_err_t sim4g_at_deinit(void); // ⚠️ FIX 1: Thêm hàm deinit
 --------------------------------------------
 esp_err_t mpu6050_init(void);
 esp_err_t mpu6050_deinit(void);
-esp_err_t mpu6050_read_data(sensor_data_t *data);
+esp_err_t mpu6050_read_data(imu_sample_t *data);
 
 📁 File: components/comm/include/comm_gpio.h
 --------------------------------------------
@@ -139,4 +139,4 @@ esp_err_t event_bus_send(event_bus_event_t event);
 
 📁 File: components/alert_coordinator/include/alert_coordinator.h
 --------------------------------------------
-esp_err_t alert_coordinator_trigger_fall_alert(const gps_data_t *gps_data);
+esp_err_t alert_coordinator_trigger_fall_alert(const gps_location_t *gps_data);

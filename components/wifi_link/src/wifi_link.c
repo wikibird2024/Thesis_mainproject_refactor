@@ -24,7 +24,7 @@
 // Module Configuration and Constants
 // ─────────────────────────────────────────────────────────────────────────────
 
-#define TAG "WIFI_LINK"
+static const char *TAG = "WIFI_LINK";
 
 // Event bits for WiFi state management
 #define WIFI_CONNECTED_BIT BIT0
