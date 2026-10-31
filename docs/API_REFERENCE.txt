@@ -109,9 +109,6 @@ esp_err_t comm_uart_deinit(int uart_num);
 --------------------------------------------
 void comm_i2c_deinit(i2c_port_t i2c_port_num);
 
-📁 File: components/comm/src/comm_log.h
---------------------------------------------
-
 📁 File: components/fall_logic/include/fall_logic.h
 --------------------------------------------
 esp_err_t fall_logic_init(void);

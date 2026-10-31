@@ -31,7 +31,7 @@ The ESP32 Fall Detection System uses a **modular, layered architecture** to sepa
          ↓
 ┌─────────────────────────────────────────────────┐
 │        ESP-IDF Hardware Abstraction             │
-│  - esp_driver_gpio, esp_driver_uart, etc.      │
+│  - driver (gpio, uart, i2c, ledc), etc.        │
 └─────────────────────────────────────────────────┘
 ```
 

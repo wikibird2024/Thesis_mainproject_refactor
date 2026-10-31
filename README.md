@@ -121,10 +121,11 @@ idf.py monitor -p /dev/ttyUSB0
 mainproject_refactor/
 ├── docs/                          # Documentation
 │   ├── COMPONENT_ARCHITECTURE.md  # Design patterns, data flows
+│   ├── CLEANUP_SUMMARY.md         # Refactoring history
 │   └── API_REFERENCE.txt          # Auto-generated function list
 ├── tools/                         # Utility scripts
-│   └── env.sh                     # Environment setup
-├── .github/workflows/             # CI/CD (GitHub Actions)
+│   ├── env.sh                     # Environment setup
+│   └── README.md                  # Tools documentation
 ├── components/                    # Modular components
 │   ├── fall_logic/                # Fall detection FSM
 │   ├── mpu6050/                   # Accelerometer driver

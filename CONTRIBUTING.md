@@ -37,7 +37,6 @@ idf.py monitor -p /dev/ttyUSB0
 
 ```
 mainproject_refactor/
-├── .github/workflows/       # CI/CD pipelines (GitHub Actions)
 ├── docs/                    # Documentation
 │   └── API_REFERENCE.txt    # Auto-generated API function list
 ├── tools/                   # Build and utility scripts
@@ -115,7 +114,7 @@ main (app_main.c)
      SRCS "src/api/my_feature.c" "src/logic/my_feature_logic.c" "src/driver/my_feature_driver.c"
      INCLUDE_DIRS "include"
      PRIV_INCLUDE_DIRS "src"
-     REQUIRES "esp_driver_gpio" "esp_driver_uart"
+     REQUIRES driver
    )
    ```
 
