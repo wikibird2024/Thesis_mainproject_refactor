@@ -1,5 +1,3 @@
-idf_component_register(
-    SRCS "led_indicator.c"
-    INCLUDE_DIRS "."
-    PRIV_REQUIRES comm debugs
-)
+idf_component_register(SRCS "src/led_indicator.c"
+                       INCLUDE_DIRS "include"
+                       PRIV_REQUIRES comm debugs)

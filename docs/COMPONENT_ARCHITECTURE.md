@@ -90,13 +90,15 @@ typedef struct {
 **Pattern:** Async callback-based driver  
 **Interface:** UART2 (ESP32 pins 16/17)  
 
-**Files in component root:**
+**Architecture (3-layer + AT command table):**
 ```
-sim4g_gps.h/c              → Public API
-sim4g_gps_logic.h/c        → Business logic (GPS parsing, state)
-sim4g_network_logic.h/c    → Network logic (SMS, APN configuration)
-sim4g_at.h/c               → Driver layer (UART communication)
-sim4g_at_table.h/c         → AT command strings & lookup tables
+public API (sim4g_gps.c)
+  ↓
+logic (sim4g_gps_logic.c) + (sim4g_network_logic.c)
+  ↓
+driver (sim4g_at.c)
+  ↓
+AT table (sim4g_at_table.h) ← strings: "AT+CGPS=1", etc.
 ```
 
 **Key Functions:**
@@ -105,14 +107,6 @@ esp_err_t sim4g_gps_request_location(sim4g_gps_data_callback_t callback);
   // Async: callback fires when GPS ready
   
 typedef void (*sim4g_gps_data_callback_t)(const gps_data_t *data);
-```
-
-**Call Stack:**
-```
-sim4g_gps.c (public API)
-  → sim4g_gps_logic.c (process GPS data, manage state)
-    → sim4g_at.c (send AT commands via UART)
-      → sim4g_at_table.c (lookup command strings)
 ```
 
 **Why async?** GPS takes 5-30s; blocking would freeze the app.

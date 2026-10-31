@@ -1,5 +1,6 @@
 idf_component_register(
-    SRCS "buzzer.c"
-    INCLUDE_DIRS "."
+    SRCS "src/buzzer.c"
+    INCLUDE_DIRS "include"
     PRIV_REQUIRES debugs comm log freertos driver
 )
+

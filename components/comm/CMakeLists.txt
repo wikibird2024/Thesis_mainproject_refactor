@@ -1,5 +1,8 @@
 idf_component_register(
-    SRCS "comm_gpio.c" "comm_i2c.c" "comm_pwm.c" "comm_uart.c"
-    INCLUDE_DIRS "."
+    SRCS "src/comm_i2c.c"
+         "src/comm_uart.c"
+         "src/comm_gpio.c"
+         "src/comm_pwm.c"
+    INCLUDE_DIRS "include"
     REQUIRES driver log freertos
 )

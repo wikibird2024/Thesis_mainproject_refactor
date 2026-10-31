@@ -121,40 +121,32 @@ idf.py monitor -p /dev/ttyUSB0
 mainproject_refactor/
 ├── docs/                          # Documentation
 │   ├── COMPONENT_ARCHITECTURE.md  # Design patterns, data flows
-│   ├── CLEANUP_SUMMARY.md         # Refactoring history
-│   └── API_REFERENCE.txt          # Function list by component
+│   └── API_REFERENCE.txt          # Auto-generated function list
 ├── tools/                         # Utility scripts
-│   ├── env.sh                     # Environment setup
-│   └── README.md                  # Tools documentation
-├── .github/workflows/             # CI/CD (GitHub Actions) - ready for setup
-├── components/                    # 13 modular components (flat structure)
-│   ├── alert_coordinator/         # alert_coordinator.{h,c}
-│   ├── buzzer/                    # buzzer.{h,c}
-│   ├── comm/                      # comm_{gpio,uart,i2c,pwm}.{h,c}
-│   ├── data_manager/              # data_manager.{h,c}
-│   ├── debugs/                    # debugs.{h,c}
-│   ├── event_handler/             # event_handler.{h,c}
-│   ├── fall_logic/                # fall_logic.{h,c}
-│   ├── json_wrapper/              # json_wrapper.{h,c}
-│   ├── led_indicator/             # led_indicator.{h,c}
-│   ├── mpu6050/                   # mpu6050.{h,c}
-│   ├── sim4g_gps/                 # sim4g_{gps,at,network_logic}.{h,c}
-│   ├── user_mqtt/                 # user_mqtt.{h,c}
-│   └── wifi_connect/              # wifi_connect.{h,c}
+│   └── env.sh                     # Environment setup
+├── .github/workflows/             # CI/CD (GitHub Actions)
+├── components/                    # Modular components
+│   ├── fall_logic/                # Fall detection FSM
+│   ├── mpu6050/                   # Accelerometer driver
+│   ├── sim4g_gps/                 # 4G + GPS module
+│   ├── alert_coordinator/         # Multi-channel alerts
+│   ├── user_mqtt/                 # MQTT client wrapper
+│   ├── wifi_connect/              # WiFi manager
+│   ├── data_manager/              # Centralized state
+│   ├── event_handler/             # Event bus
+│   ├── buzzer, led_indicator/     # Actuators
+│   ├── comm/                      # GPIO, UART, I2C, PWM helpers
+│   ├── json_wrapper/              # MQTT payload builder
+│   └── debugs/                    # Logging & diagnostics
 ├── main/                          # Application entry point
-│   ├── main.c                     # ESP-IDF entry point (bootloader)
-│   ├── app_main.c                 # App logic & task orchestration
+│   ├── main.c                     # ESP-IDF entry point
+│   ├── app_main.c                 # Task orchestration
 │   └── app_main.h
 ├── CMakeLists.txt                 # Root build config
-├── Kconfig.toplevel               # Global build options
-├── CONTRIBUTING.md                # Build & development guide
+├── Kconfig.toplevel               # Global settings
+├── CONTRIBUTING.md                # Build & dev guide
 └── README.md                      # This file
 ```
-
-**Component files are now flat** (no separate `include/` and `src/` subdirs):
-- Each component has all `.h` and `.c` files in its root folder
-- Cleaner navigation, easier to find code
-- CMakeLists.txt references files directly from component root
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed build instructions and development workflow.
 
