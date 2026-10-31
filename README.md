@@ -146,6 +146,7 @@ mainproject_refactor/
 ├── CMakeLists.txt                 # Root build config
 ├── Kconfig.toplevel               # Global settings
 ├── CONTRIBUTING.md                # Build & dev guide
+├── CODE_STYLE.md                  # Naming convention
 └── README.md                      # This file
 ```
 

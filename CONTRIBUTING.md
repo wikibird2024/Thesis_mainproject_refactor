@@ -122,7 +122,7 @@ main (app_main.c)
 
 ## Code Style
 
-- **Naming:** snake_case for functions, UPPER_CASE for macros
+- **Naming:** see [CODE_STYLE.md](CODE_STYLE.md) (`component_verb()`, `s_` statics, `<COMPONENT>_` Kconfig)
 - **Error Handling:** Return `esp_err_t`, use `ESP_ERROR_CHECK()` in init
 - **Logging:** Use `ESP_LOGI(TAG, ...)` for info, `ESP_LOGW(TAG, ...)` for warnings
 - **Memory:** Free all malloc'd memory; prefer stack over heap in critical paths
