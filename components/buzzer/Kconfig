@@ -1,15 +1,7 @@
 menu "Buzzer Configuration"
 
-    config BUZZER_ENABLE
-        bool "Enable Buzzer"
-        default y
-        help
-            Enable this option to include the active buzzer component in your project.
-            This allocates a GPIO pin and PWM timer. Disable to save resources.
-
     config BUZZER_GPIO
         int "GPIO pin for buzzer"
-        depends on BUZZER_ENABLE
         default 13
         help
             Specify the GPIO pin number to be used for the active buzzer's signal.
@@ -17,7 +9,6 @@ menu "Buzzer Configuration"
 
     config BUZZER_FREQ
         int "Buzzer frequency (Hz)"
-        depends on BUZZER_ENABLE
         default 2000
         help
             Set a constant frequency for the PWM signal. For an active buzzer, this
@@ -26,7 +17,6 @@ menu "Buzzer Configuration"
 
     config BUZZER_DUTY
         int "Buzzer duty cycle (%)"
-        depends on BUZZER_ENABLE
         default 50
         range 0 100
         help

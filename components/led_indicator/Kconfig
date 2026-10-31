@@ -2,7 +2,6 @@ menu "LED Indicator Configuration"
 
 config LED_INDICATOR_ENABLE
     bool "Enable LED Indicator"
-    depends on COMM_ENABLED  # <-- The change is here
     default y
     help
         Enables the LED indicator component, which provides visual feedback

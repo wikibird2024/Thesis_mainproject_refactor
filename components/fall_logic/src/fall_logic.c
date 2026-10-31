@@ -6,8 +6,8 @@
 #include <math.h>
 
 // Constants from sdkconfig
-#define LOW_G_THRESHOLD ((float)CONFIG_LOW_G_THRESHOLD_G / 1000.0f)
-#define HIGH_G_THRESHOLD ((float)CONFIG_HIGH_G_THRESHOLD_G / 1000.0f)
+#define LOW_G_THRESHOLD ((float)CONFIG_FALL_LOGIC_LOW_G_THRESHOLD_MG / 1000.0f)
+#define HIGH_G_THRESHOLD ((float)CONFIG_FALL_LOGIC_HIGH_G_THRESHOLD_MG / 1000.0f)
 
 static const char *TAG = "FALL_LOGIC";
 

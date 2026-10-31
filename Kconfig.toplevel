@@ -7,7 +7,6 @@ source "main/Kconfig"
 
 # Cấu hình cho các component khác nằm trong thư mục 'components/'
 source "components/buzzer/Kconfig"
-source "components/comm/Kconfig"
 source "components/device_state/Kconfig"
 source "components/debugs/Kconfig"
 source "components/fall_logic/Kconfig"

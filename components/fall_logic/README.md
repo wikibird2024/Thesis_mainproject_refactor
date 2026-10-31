@@ -23,9 +23,9 @@ Use `idf.py menuconfig` to access the following options:
 |--------------------------------------------|---------|-------------|
 | `CONFIG_FALL_LOGIC_ENABLE`                 | `y`     | Enable or disable the fall logic module. |
 | `CONFIG_FALL_LOGIC_THRESHOLD`              | `0.5`   | Threshold (in g) to detect a fall. |
-| `CONFIG_FALL_LOGIC_CHECK_INTERVAL_MS`      | `1000`  | Interval (ms) between checks. |
+| `CONFIG_APP_FALL_DETECT_INTERVAL_MS`      | `1000`  | Interval (ms) between checks. |
 | `CONFIG_FALL_LOGIC_TASK_STACK_SIZE`        | `4096`  | Stack size for FreeRTOS fall detection task. |
-| `CONFIG_FALL_LOGIC_TASK_PRIORITY`          | `5`     | Task priority. |
+| `CONFIG_APP_FALL_DETECT_TASK_PRIORITY`          | `5`     | Task priority. |
 
 ---
 

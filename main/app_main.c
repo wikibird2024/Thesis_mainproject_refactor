@@ -110,7 +110,7 @@ static void fall_detect_task(void *arg) {
         s_fall_state = FALL_LOGIC_STATE_NORMAL;
       }
     }
-    vTaskDelay(pdMS_TO_TICKS(CONFIG_FALL_LOGIC_CHECK_INTERVAL_MS));
+    vTaskDelay(pdMS_TO_TICKS(CONFIG_APP_FALL_DETECT_INTERVAL_MS));
   }
 }
 
@@ -120,7 +120,7 @@ static void fall_detect_task(void *arg) {
 static void mqtt_status_task(void *arg) {
   ESP_LOGI(TAG, "MQTT Telemetry Task started.");
   while (1) {
-    vTaskDelay(pdMS_TO_TICKS(CONFIG_MQTT_STATUS_PUBLISH_MS));
+    vTaskDelay(pdMS_TO_TICKS(CONFIG_APP_MQTT_STATUS_PUBLISH_MS));
 
     char *status_json = json_payload_create_status();
     if (status_json) {
@@ -164,7 +164,7 @@ static esp_err_t init_components(void) {
   ESP_ERROR_CHECK(sim4g_gps_init());
 
   /* Default Configurations */
-  device_state_set_phone_number(CONFIG_SIM4G_DEFAULT_PHONE);
+  device_state_set_phone_number(CONFIG_APP_ALERT_PHONE_NUMBER);
 
   return ESP_OK;
 }
@@ -179,13 +179,13 @@ void app_start_application(void) {
 
   /* Dispatcher Task: Higher priority to ensure immediate alarm trigger */
   xTaskCreate(alert_dispatch_task, "alert_dispatch", 4096, NULL,
-              CONFIG_FALL_LOGIC_TASK_PRIORITY + 1, NULL);
+              CONFIG_APP_FALL_DETECT_TASK_PRIORITY + 1, NULL);
 
   /* Detection Task: Standard monitoring priority */
   xTaskCreate(fall_detect_task, "fall_detect", 4096, NULL,
-              CONFIG_FALL_LOGIC_TASK_PRIORITY, NULL);
+              CONFIG_APP_FALL_DETECT_TASK_PRIORITY, NULL);
 
   /* Telemetry Task: Lower priority for background status updates */
   xTaskCreate(mqtt_status_task, "mqtt_status", 4096, NULL,
-              CONFIG_MQTT_STATUS_TASK_PRIORITY, NULL);
+              CONFIG_APP_MQTT_STATUS_TASK_PRIORITY, NULL);
 }
