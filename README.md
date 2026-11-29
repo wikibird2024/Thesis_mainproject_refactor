@@ -84,6 +84,14 @@ idf.py menuconfig
 
 ### 2. Build & Flash
 
+One step: `./build.sh` sets up ESP-IDF, picks target `esp32` on first run,
+then builds. Args go to `idf.py` in place of `build`:
+```bash
+./build.sh                                  # build
+./build.sh flash monitor -p /dev/ttyUSB0    # build + flash + monitor
+```
+
+Or by hand:
 ```bash
 # Build firmware
 idf.py build
@@ -143,6 +151,7 @@ mainproject_refactor/
 │   ├── main.c                     # ESP-IDF entry point
 │   ├── app_main.c                 # Task orchestration
 │   └── app_main.h
+├── build.sh                       # Build / flash in one step
 ├── CMakeLists.txt                 # Root build config
 ├── Kconfig.toplevel               # Global settings
 ├── CONTRIBUTING.md                # Build & dev guide
